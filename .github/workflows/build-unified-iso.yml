@@ -74,7 +74,7 @@ jobs:
               flags=re.S,
           )
           assert count == 1, "Could not remove Bazzite installer payload pull block"
-          text = re.sub(r"^INSTALL_IMAGE_PAYLOAD=.*\\n", "", text, flags=re.M)
+          text = re.sub(r"^INSTALL_IMAGE_PAYLOAD=.*\n", "", text, flags=re.M)
           build.write_text(text)
 
           hook = Path("bazzite/installer/titanoboa_hook_postrootfs.sh")
@@ -96,7 +96,7 @@ jobs:
           )
           assert "podman images" not in text
           assert "ostreecontainer --url=" not in text
-          text = re.sub(r"^%include /usr/share/anaconda/post-scripts/install-configure-upgrade\\.ks\\n", "", text, flags=re.M)
+          text = re.sub(r"^%include /usr/share/anaconda/post-scripts/install-configure-upgrade\.ks\n", "", text, flags=re.M)
           hook.write_text(text)
 
           containerfile = Path("bazzite/installer/Containerfile")
