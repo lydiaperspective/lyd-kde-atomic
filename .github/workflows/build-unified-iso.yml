@@ -28,7 +28,7 @@ jobs:
       - name: Build and publish KDE Minimal
         uses: blue-build/github-action@v1
         with:
-          recipe: recipes/lyd-atomic-minimal.yml
+          recipe: lyd-atomic-minimal.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
           registry_token: ${{ secrets.GITHUB_TOKEN }}
