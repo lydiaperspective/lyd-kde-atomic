@@ -110,7 +110,7 @@ COPY installer/lyd-launch-installer /usr/libexec/lyd-launch-installer
 COPY installer/lyd-select-edition /usr/libexec/lyd-select-edition
 
 RUN chmod 0755 /usr/libexec/lyd-launch-installer /usr/libexec/lyd-select-edition && \
-    printf '%s\\n' 'liveuser ALL=(root) NOPASSWD: /usr/libexec/lyd-select-edition *' > /etc/sudoers.d/90-lyd-edition && \
+    printf '%s\n' 'liveuser ALL=(root) NOPASSWD: /usr/libexec/lyd-select-edition *' > /etc/sudoers.d/90-lyd-edition && \
     chmod 0440 /etc/sudoers.d/90-lyd-edition && \
     visudo -cf /etc/sudoers.d/90-lyd-edition
 
