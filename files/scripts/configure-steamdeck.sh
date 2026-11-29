@@ -1,112 +1,34 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-enable_if_present() {
-  local unit="$1"
-  if systemctl cat "$unit" >/dev/null 2>&1; then
-    systemctl enable "$unit"
-  else
-    echo "Steam Deck: optional unit not present, skipping: $unit"
-  fi
-}
-
-enable_global_if_present() {
-  local unit="$1"
-  if [[ -f "/usr/lib/systemd/user/$unit" || -f "/etc/systemd/user/$unit" ]]; then
-    systemctl --global enable "$unit"
-  else
-    echo "Steam Deck: optional user unit not present, skipping: $unit"
-  fi
-}
+# Bazzite Deck owns display-manager, autologin, Gamescope, SteamOS Manager,
+# input, power, fan and firmware service configuration. Do not override those
+# services here; this script only validates the upstream Deck session and adds
+# Lyd image metadata.
 
 SESSION_FILE=/usr/share/wayland-sessions/gamescope-session-ogui-steam.desktop
 if [[ ! -f "$SESSION_FILE" ]]; then
-  echo "Missing Gamescope Steam session: $SESSION_FILE" >&2
+  echo "Missing Bazzite Gamescope Steam session: $SESSION_FILE" >&2
   exit 1
 fi
 
 PLATFORM=/usr/share/steamos-manager/platform.toml
 if [[ ! -f "$PLATFORM" ]]; then
-  echo "Missing SteamOS Manager platform configuration: $PLATFORM" >&2
+  echo "Missing Bazzite SteamOS Manager platform configuration: $PLATFORM" >&2
   exit 1
 fi
 
-python3 - "$PLATFORM" <<'PY'
-from pathlib import Path
-import re
-import sys
-
-path = Path(sys.argv[1])
-lines = path.read_text().splitlines()
-out = []
-in_session = False
-session_seen = False
-desktop_written = False
-
-for line in lines:
-    stripped = line.strip()
-    if stripped == "[session]":
-        if in_session and not desktop_written:
-            out.append('desktop = "plasma.desktop"')
-            desktop_written = True
-        in_session = True
-        session_seen = True
-        desktop_written = False
-        out.append(line)
-        continue
-    if stripped.startswith("[") and stripped.endswith("]"):
-        if in_session and not desktop_written:
-            out.append('desktop = "plasma.desktop"')
-            desktop_written = True
-        in_session = False
-    if in_session and re.match(r"^\s*desktop\s*=", line):
-        if not desktop_written:
-            out.append('desktop = "plasma.desktop"')
-            desktop_written = True
-        continue
-    out.append(line)
-
-if in_session and not desktop_written:
-    out.append('desktop = "plasma.desktop"')
-if not session_seen:
-    out.extend(["", "[session]", 'desktop = "plasma.desktop"'])
-
-path.write_text("\n".join(out) + "\n")
-PY
-
-# SDDM is installed explicitly and Plasma Login Manager is removed in the
-# recipe, so enabling SDDM should not require forcibly replacing a unit alias.
-if systemctl cat sddm.service >/dev/null 2>&1; then
-  systemctl enable sddm.service
-else
-  echo "Steam Deck: required SDDM unit is missing" >&2
+if ! grep -Eq '^desktop[[:space:]]*=[[:space:]]*"plasma\.desktop"' "$PLATFORM"; then
+  echo "Bazzite Deck platform configuration does not select the Plasma desktop." >&2
   exit 1
 fi
-enable_if_present tailscaled.service
-enable_if_present bluetooth.service
-enable_if_present fwupd.service
-enable_if_present lyd-systemd-daemon-reload.service
-enable_if_present lyd-steamdeck-autologin.service
-
-# Steam Decks use Valve's native input stack.
-systemctl mask powerstation.service inputplumber.service || true
-enable_if_present jupiter-fan-control.service
-enable_if_present vpower.service
-enable_if_present jupiter-biosupdate.service
-enable_if_present jupiter-controller-update.service
-
-enable_global_if_present steamos-manager.service
-enable_global_if_present steamos-manager-session-cleanup.service
-enable_global_if_present steamos-manager-configure-cecd.service
-enable_global_if_present steamos-powerbuttond.service
 
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic Steam Deck
-Base image: lyd-atomic-minimal (Fedora Kinoite 45)
-Boot session: Steam Gaming Mode (Gamescope)
-Desktop session: KDE Plasma (selected through SteamOS Manager)
-Deck hardware: Valve fan, power-button, audio, controller and firmware support
-Additional features: Decky Loader setup helper, Tailscale, Bluetooth and fwupd
-Management: lydmanage, lydsetup, lydm, lydhelp and lyd-decky
+Base image: Bazzite Deck (stable)
+Boot session: Bazzite Steam Gaming Mode (Gamescope)
+Desktop session: Bazzite KDE Plasma Desktop Mode
+Hardware, input, power, fan, firmware, Bluetooth, Wi-Fi and SD-card support: maintained by Bazzite
+Lyd additions: branding, management tools, optional Tailscale and Decky setup helper
 EOF
