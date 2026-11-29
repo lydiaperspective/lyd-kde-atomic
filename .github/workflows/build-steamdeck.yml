@@ -6,9 +6,10 @@ on:
     branches: [main]
     paths:
       - "recipes/lyd-atomic-steamdeck.yml"
-      - "recipes/lyd-atomic-minimal.yml"
-      - "files/**"
-      - "scripts/**"
+      - "files/steamdeck/**"
+      - "files/scripts/configure-steamdeck.sh"
+      - "files/system/etc/modules-load.d/lyd-steam-input.conf"
+      - "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules"
 
 concurrency:
   group: build-steamdeck-${{ github.ref }}
@@ -20,11 +21,9 @@ permissions:
   id-token: write
 
 jobs:
-  build-minimal:
-    name: Build minimal KDE base for Steam Deck
+  build-steamdeck:
+    name: Build and publish Steam Deck image
     runs-on: ubuntu-24.04
-    outputs:
-      version: ${{ steps.image-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - name: Read image version
@@ -39,32 +38,6 @@ jobs:
           echo "version=$current" >> "$GITHUB_OUTPUT"
           mkdir -p files/system/etc
           printf '%s\n' "$current" > files/system/etc/lyd-atomic-version
-      - name: Build and publish minimal base
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-minimal.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-  build-steamdeck:
-    name: Build and publish Steam Deck image
-    needs: [build-minimal]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set image version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.build-minimal.outputs.version }}
-        run: |
-          mkdir -p files/system/etc
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
       - name: Build and publish Steam Deck image
         uses: blue-build/github-action@v1
         with:
