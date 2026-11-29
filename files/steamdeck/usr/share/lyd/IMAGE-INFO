@@ -1,8 +1,7 @@
 Lyd Atomic Steam Deck
-Base image: Bazzite Deck stable
-Target hardware: Steam Deck LCD
-Gaming session: Steam Gaming Mode (Gamescope)
-Desktop session: Plasma Bigscreen (selected by Exit to Desktop)
-Switch to Gamescope: Switch to Gamescope app in the Bigscreen launcher
-Management: lydmanage, lydsetup, lydm, lydhelp and lydev
-Theme: Mystical KDE theme, Plymouth and GRUB artwork
+Base image: lyd-atomic-minimal (Fedora Kinoite 45)
+Boot session: Steam Gaming Mode (Gamescope)
+Desktop session: KDE Plasma (selected through SteamOS Manager)
+Deck hardware: Valve fan, power-button, audio, controller and firmware support
+Additional features: Decky Loader setup helper, Tailscale, Bluetooth and fwupd
+Management: lydmanage, lydsetup, lydm, lydhelp and lyd-decky

@@ -6,15 +6,16 @@ A modular Fedora bootc / KDE Plasma operating system built with BlueBuild.
 
 | Image | Purpose |
 |---|---|
+| `ghcr.io/lydiaperspective/lyd-atomic-minimal:latest` | Minimal KDE Plasma foundation with Breeze Dark, Discover, Flatpak and Lyd tools |
 | `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Shared KDE workstation base: Waterfox, SyncThingy, printing and scanning |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Shared workstation base with the proprietary NVIDIA 580 driver |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Shared workstation base with the current NVIDIA open kernel module driver |
 | `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Final standard-graphics workstation with virtualization, development tools and Mystical theme |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Final NVIDIA 580 gaming workstation with Steam, Sunshine, gaming launchers, virtualization, development tools and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Steam Deck LCD image with Gamescope, Plasma Bigscreen desktop mode, Lyd tools and Mystical theme, based on Bazzite Deck |
+| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Steam Deck edition built on the Lyd minimal KDE base, with automatic Steam Gaming Mode, Plasma desktop mode and Deck hardware integration |
 | `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
 
-The two final desktop editions share their package and feature definitions. The standard edition derives from the single `lyd-atomic-base`; the NVIDIA gaming edition derives from the NVIDIA 580 base. The NVIDIA open image is also published as a driver-specific workstation base for users who need the newer open kernel module branch.
+The minimal KDE base is independent of the workstation image. The Steam Deck image derives from that minimal base and adds the Gamescope Steam session, Deck-specific hardware integration, firmware support, Bluetooth and Tailscale. The two workstation editions share their package and feature definitions. The standard edition derives from the single `lyd-atomic-base`; the NVIDIA gaming edition derives from the NVIDIA 580 base. The NVIDIA open image is also published as a driver-specific workstation base for users who need the newer open kernel module branch.
 
 ## Modular build layout
 
@@ -41,7 +42,7 @@ The server image is independent of the KDE workstation chain. It includes rootle
 
 ## Build and installer
 
-Pushes to `main` build the reusable base/driver/server images first, then build the final desktop editions and Steam Deck image. Pull requests build the independent component recipes for validation. See [docs/BUILDING.md](docs/BUILDING.md) for local build commands and CI details.
+Pushes to `main` build the reusable workstation and minimal KDE bases first, then build the driver/server images and final editions. The Steam Deck image is built from the minimal KDE base. Pull requests build the base and component recipes for validation. See [docs/BUILDING.md](docs/BUILDING.md) for local build commands and CI details.
 
 The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
 

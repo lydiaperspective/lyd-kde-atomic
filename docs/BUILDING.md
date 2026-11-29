@@ -2,7 +2,7 @@
 
 ## Image architecture
 
-The project uses one shared KDE workstation base and reusable BlueBuild module fragments. OCI images have one parent image, so the feature sets are composed into the final recipes during the build rather than attempting to merge several unrelated OCI images.
+The project has two independent foundations: `lyd-atomic-base` for the workstation editions and `lyd-atomic-minimal` for the Steam Deck. Both use reusable BlueBuild module fragments. OCI images have one parent image, so the feature sets are composed into the final recipes during the build rather than attempting to merge several unrelated OCI images.
 
 Reusable definitions:
 
@@ -12,6 +12,15 @@ Reusable definitions:
 - `recipes/feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud and Gamescope.
 - `recipes/feature-gaming.yml` — Protontricks, ProtonPlus, Lutris and Heroic.
 - `recipes/feature-mystic.yml` — Mystical KDE theme and boot artwork.
+
+## Minimal KDE foundation
+
+```bash
+bluebuild generate recipes/lyd-atomic-minimal.yml -o Containerfile
+bluebuild build recipes/lyd-atomic-minimal.yml
+```
+
+Published as `ghcr.io/lydiaperspective/lyd-atomic-minimal:latest`.
 
 ## Build component images
 
@@ -65,7 +74,7 @@ The standard workstation is derived from `lyd-atomic-base` and adds virtualizati
 
 ### Steam Deck
 
-The Steam Deck image uses Bazzite Deck as its base for Steam Gaming Mode and Deck handheld support. Choosing **Exit to Desktop** opens Plasma Bigscreen; its **Switch to Gamescope** launcher shortcut returns to Gaming Mode. The image also includes the Lyd management tools and Mystical KDE theme. The published image is `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest`.
+The Steam Deck image is built on `lyd-atomic-minimal`, not Bazzite. It installs Steam and the Gamescope Steam session, then adds Valve-specific support packages for the Deck controller, power button, fan, audio, firmware and SD-card hardware. It boots automatically into Gamescope Gaming Mode. Choosing **Switch to Desktop** in Steam opens regular KDE Plasma; SteamOS Manager is configured to return to Gaming Mode. Decky Loader is supported through `lyd-decky install` (run as the regular user, never with sudo). Tailscale is installed and enabled but still requires authentication. Bluetooth and fwupd are enabled. The image uses the Terra repository for Deck integration and Gamescope packages and RPM Fusion for Steam. Test suspend/resume, audio, controls, firmware updates and session switching on the target Deck before relying on it.
 
 ```bash
 bluebuild generate recipes/lyd-atomic-steamdeck.yml -o Containerfile

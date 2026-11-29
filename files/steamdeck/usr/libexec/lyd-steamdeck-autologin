@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SESSION=gamescope-session-ogui-steam.desktop
+SESSION_FILE="/usr/share/wayland-sessions/$SESSION"
+if [[ ! -f "$SESSION_FILE" ]]; then
+  echo "Lyd Steam Deck: Gamescope session is missing: $SESSION_FILE" >&2
+  exit 1
+fi
+
+USER_NAME="$(getent passwd 1000 | cut -d: -f1)"
+if [[ -z "$USER_NAME" ]]; then
+  echo "Lyd Steam Deck: no UID 1000 user exists yet; leaving SDDM login enabled." >&2
+  exit 0
+fi
+
+install -d -m 0755 /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/zz-lyd-steamdeck-autologin.conf <<EOF
+[Autologin]
+User=$USER_NAME
+Session=$SESSION
+Relogin=true
+EOF
+chmod 0644 /etc/sddm.conf.d/zz-lyd-steamdeck-autologin.conf

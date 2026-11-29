@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: lyd-decky {status|install|uninstall}
+
+Manage Decky Loader for the current Steam user.
+Do not run this command with sudo.
+EOF
+}
+
+if [[ "$(id -u)" -eq 0 ]]; then
+  echo "Do not run lyd-decky with sudo or as root." >&2
+  exit 1
+fi
+
+action="${1:-}"
+case "$action" in
+  status)
+    if systemctl is-enabled --quiet plugin_loader.service 2>/dev/null; then
+      echo "Decky Loader is installed."
+    else
+      echo "Decky Loader is not installed."
+    fi
+    ;;
+  install|uninstall)
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    if [[ "$action" == install ]]; then
+      url="https://github.com/SteamDeckHomebrew/decky-installer/releases/latest/download/install_release.sh"
+      target="$tmp/install_release.sh"
+    else
+      url="https://github.com/SteamDeckHomebrew/decky-installer/releases/latest/download/uninstall.sh"
+      target="$tmp/uninstall.sh"
+    fi
+    curl --fail --location --silent --show-error "$url" --output "$target"
+    chmod 0700 "$target"
+    bash "$target"
+    ;;
+  *)
+    usage
+    exit 2
+    ;;
+esac

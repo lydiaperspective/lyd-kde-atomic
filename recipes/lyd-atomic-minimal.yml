@@ -1,0 +1,62 @@
+---
+name: lyd-atomic-minimal
+description: Minimal Lyd KDE Plasma foundation with Breeze Dark defaults, Discover, Flatpak and Lyd management tools.
+base-image: quay.io/fedora-ostree-desktops/kinoite
+image-version: "45"
+modules:
+  - type: dnf
+    install:
+      packages:
+        - dolphin
+        - konsole
+        - kate
+        - ark
+        - okular
+        - spectacle
+        - kcalc
+        - plasma-discover
+        - plasma-discover-flatpak
+        - sddm-breeze
+        - flatpak
+        - curl
+        - wget
+        - jq
+        - python3
+        - bash-completion
+        - htop
+        - fastfetch
+        - btrfs-progs
+        - util-linux
+        - grub2-tools
+        - grub2-tools-extra
+        - plymouth
+        - plymouth-plugin-script
+        - plymouth-scripts
+        - librsvg2-tools
+        - breeze-icon-theme
+        - hicolor-icon-theme
+        - gtk-update-icon-cache
+        - xdg-desktop-portal
+        - xdg-desktop-portal-kde
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        notify: true
+        repo:
+          name: flathub
+          title: Flathub
+          url: https://flathub.org/repo/flathub.flatpakrepo
+  - type: files
+    files:
+      - source: system/usr/bin
+        destination: /usr/bin
+      - source: system/usr/lib/systemd/system/lyd-systemd-daemon-reload.service
+        destination: /usr/lib/systemd/system/lyd-systemd-daemon-reload.service
+      - source: system/etc/profile.d/lyd-banner.sh
+        destination: /etc/profile.d/lyd-banner.sh
+      - source: system/etc/lyd-atomic-version
+        destination: /etc/lyd-atomic-version
+  - type: script
+    scripts:
+      - configure-minimal.sh
+      - install-lyd-tools.sh
