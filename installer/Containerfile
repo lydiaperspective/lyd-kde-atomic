@@ -50,6 +50,7 @@ RUN dnf5 install -y \
     xdg-desktop-portal \
     xdg-desktop-portal-kde \
     sudo \
+    kdialog \
     && dnf5 clean all
 
 # Configure a small KDE Plasma live desktop. The installer itself remains
@@ -66,7 +67,7 @@ RUN useradd --create-home --shell /bin/bash liveuser && \
     printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
     systemctl enable sddm.service && \
-    printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=/usr/bin/liveinst\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
+    printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=/usr/libexec/lyd-launch-installer\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
     mkdir -p /home/liveuser/Desktop && \
     cp /usr/share/applications/lyd-atomic-installer.desktop /home/liveuser/Desktop/ && \
     chown -R liveuser:liveuser /home/liveuser/Desktop && \
@@ -105,6 +106,13 @@ RUN mkdir -p /usr/share/anaconda
 COPY installer/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
 
 COPY installer/addon/com_lyd_atomic_edition /usr/share/anaconda/addons/com_lyd_atomic_edition
+COPY installer/lyd-launch-installer /usr/libexec/lyd-launch-installer
+COPY installer/lyd-select-edition /usr/libexec/lyd-select-edition
+
+RUN chmod 0755 /usr/libexec/lyd-launch-installer /usr/libexec/lyd-select-edition && \
+    printf 'liveuser ALL=(root) NOPASSWD: /usr/libexec/lyd-select-edition *\\n' > /etc/sudoers.d/90-lyd-edition && \
+    chmod 0440 /etc/sudoers.d/90-lyd-edition && \
+    visudo -cf /etc/sudoers.d/90-lyd-edition
 
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
     echo "install::14438:0:99999:7:::" >> /etc/shadow && \
