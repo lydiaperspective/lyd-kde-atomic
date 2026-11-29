@@ -66,14 +66,13 @@ class LydAtomicEditionTUISpoke(NormalTUISpoke):
         super().refresh(args)
         self._container = ListColumnContainer(columns=1)
         self.window.add_with_separator(TextWidget(
-            "Select the operating system image to install. "
-            "An internet connection is required to download it from GHCR."
+            "Select an edition to install. An internet connection is required."
         ))
 
         for number, (key, image, label) in EDITIONS.items():
             self._container.add(
                 CheckboxWidget(
-                    title="{}. {} ({})".format(number, label, image),
+                    title="{}. {}".format(number, label),
                     completed=self._selected == key,
                 ),
                 callback=lambda data, selected=key: self._select(selected),
