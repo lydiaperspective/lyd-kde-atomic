@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+edition="$(kdialog --title 'Lyd Atomic Installer' --menu \
+  'Choose the Lyd Atomic edition to install. The selected image will be downloaded during installation:' \
+  workstation 'KDE Workstation' \
+  nvidia-gaming 'NVIDIA Gaming Workstation' \
+  steamdeck 'Steam Deck' \
+  server 'Server' \
+  htpc 'HTPC (Plasma Bigscreen)')" || exit 0
+
+if [[ -z "${edition}" ]]; then
+    exit 0
+fi
+
+if ! sudo -n /usr/libexec/lyd-select-edition "${edition}"; then
+    kdialog --error 'Could not save the selected edition. The installer has not been started.'
+    exit 1
+fi
+
+exec /usr/bin/liveinst
