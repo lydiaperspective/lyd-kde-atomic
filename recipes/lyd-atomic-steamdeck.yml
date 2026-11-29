@@ -12,6 +12,13 @@ modules:
         destination: /etc/modules-load.d/lyd-steam-input.conf
       - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
         destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
+  # Terra's Deck hardware and Gamescope packages are published in its Extras subrepo.
+  # Install the release package in a separate transaction so DNF sees the new repo
+  # before resolving the Steam Deck package set below.
+  - type: dnf
+    install:
+      packages:
+        - terra-release-extras
   - type: dnf
     repos:
       nonfree: rpmfusion
