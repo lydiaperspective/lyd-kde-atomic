@@ -11,6 +11,10 @@ modules:
     files:
       - source: steamdeck
         destination: /
+      - source: system/usr/bin
+        destination: /usr/bin
+      - source: system/etc/lyd-atomic-version
+        destination: /etc/lyd-atomic-version
   # Keep Lyd additions deliberately small. Do not reinstall or replace the
   # Deck hardware stack already maintained by Bazzite.
   - type: dnf
