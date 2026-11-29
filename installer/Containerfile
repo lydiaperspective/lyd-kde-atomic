@@ -56,14 +56,17 @@ RUN dnf5 install -y \
 # Anaconda and is launched from the desktop after the user adjusts display
 # resolution or scaling if necessary.
 RUN useradd --create-home --shell /bin/bash liveuser && \
-    usermod -aG wheel liveuser && \
-    printf '%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-liveuser && \
-    chmod 0440 /etc/sudoers.d/90-liveuser && \
-    install -d /etc/sddm.conf.d /usr/share/applications && \
+    install -d /etc/polkit-1/rules.d /etc/sddm.conf.d /usr/share/applications && \
+    printf '%s\n' \
+      'polkit.addRule(function(action, subject) {' \
+      '    if (action.id == "org.fedoraproject.pkexec.liveinst" && subject.user == "liveuser" && subject.local && subject.active) {' \
+      '        return polkit.Result.YES;' \
+      '    }' \
+      '});' > /etc/polkit-1/rules.d/10-lyd-liveinst.rules && \
     printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
     systemctl enable sddm.service && \
-    printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=sudo -n /usr/bin/liveinst\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
+    printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=/usr/bin/liveinst\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
     mkdir -p /home/liveuser/Desktop && \
     cp /usr/share/applications/lyd-atomic-installer.desktop /home/liveuser/Desktop/ && \
     chown -R liveuser:liveuser /home/liveuser/Desktop && \
