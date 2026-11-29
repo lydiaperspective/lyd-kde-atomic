@@ -3,7 +3,7 @@ name: Build Lyd Steam Deck
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/steamdeck-package-layer]
     paths:
       - ".github/workflows/build-steamdeck.yml"
       - "recipes/lyd-atomic-steamdeck.yml"
@@ -39,7 +39,7 @@ jobs:
           fi
           echo "version=$current" >> "$GITHUB_OUTPUT"
           mkdir -p files/system/etc
-          printf '%s\\n' "$current" > files/system/etc/lyd-atomic-version
+          printf '%s\n' "$current" > files/system/etc/lyd-atomic-version
       - name: Build and publish Steam Deck packages image
         uses: blue-build/github-action@v1
         with:
