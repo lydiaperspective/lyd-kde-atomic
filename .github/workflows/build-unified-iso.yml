@@ -2,6 +2,7 @@ name: Build unified KDE live installer ISO
 
 on:
   push:
+    branches: [main]
     paths:
       - 'installer/**'
       - '.github/workflows/build-unified-iso.yml'
