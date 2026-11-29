@@ -1,89 +1,13 @@
 ---
 name: lyd-atomic-steamdeck
-description: Lyd Steam Deck edition with automatic Steam Gaming Mode, KDE Plasma desktop mode, Deck hardware and firmware support, Bluetooth, Tailscale and Decky setup helper.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-minimal
+description: Lyd Steam Deck edition built on Lyd KDE Atomic Minimal with a separate Steam Deck package image and Lyd integration.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-packages
 image-version: "latest"
 modules:
   - type: files
     files:
-      - source: steamdeck
-        destination: /
-      - source: system/etc/modules-load.d/lyd-steam-input.conf
-        destination: /etc/modules-load.d/lyd-steam-input.conf
-      - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
-        destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
-  # Terra's Deck hardware and Gamescope packages are published in its Extras subrepo.
-  # Install the release package in a separate transaction so DNF sees the new repo
-  # before resolving the Steam Deck package set below.
-  - type: dnf
-    install:
-      packages:
-        - terra-release-extras
-  # Match Bazzite's Deck display-manager setup: use SDDM and remove
-  # Plasma Login Manager so there is only one display-manager provider.
-  - type: dnf
-    install:
-      packages:
-        - sddm
-    remove:
-      auto-remove: false
-      packages:
-        - plasma-login-manager
-  - type: dnf
-    repos:
-      copr:
-        - ublue-os/bazzite
-        - ycollet/audinux
-      nonfree: rpmfusion
-    install:
-      packages:
-        - steam
-        - steam-devices
-        - fdk-aac-free
-        - fdk-aac-free.i686
-        - gamemode
-        - terra-gamescope
-        - terra-gamescope-libs
-        - terra-gamescope-libs.i686
-        - mangohud
-        - mangohud.i686
-        - gamescope-session-ogui-steam
-        - steamos-manager-powerstation
-        - jupiter-fan-control
-        - jupiter-hw-support-btrfs
-        - galileo-mura
-        - steamdeck-dsp
-        - ladspa-noise-suppression-for-voice
-        - license-noise-suppression-for-voice
-        - powerbuttond
-        - inputplumber
-        - hid-replay
-        - vpower
-        - steam-notif-daemon
-        - plasma-applet-tdp-control
-        - qt6-qtvirtualkeyboard
-        - xorg-x11-server-Xvfb
-        - bluez
-        - bluez-tools
-        - fwupd
-        - fwupd-plugin-uefi-capsule-data
-        - fwupd-plugin-modem-manager
-        - tailscale
-        - NetworkManager-wifi
-        - wireless-regdb
-        - linux-firmware
-        - socat
-        - zstd
-        - zenity
-        - newt
-        - acpica-tools
-        - acpid
-        - python-vdf
-        - python-crcmod
-        - vulkan-tools
-        - mesa-dri-drivers.i686
-        - mesa-vulkan-drivers.i686
-        - vulkan-loader.i686
+      - source: steamdeck/usr
+        destination: /usr
   - type: script
     scripts:
       - configure-steamdeck.sh
@@ -95,4 +19,3 @@ modules:
         - bluetooth.service
         - fwupd.service
         - lyd-systemd-daemon-reload.service
-        - lyd-steamdeck-autologin.service
