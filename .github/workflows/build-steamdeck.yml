@@ -1,0 +1,80 @@
+name: Build Lyd Steam Deck
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "recipes/lyd-atomic-steamdeck.yml"
+      - "recipes/lyd-atomic-minimal.yml"
+      - "files/**"
+      - "scripts/**"
+
+concurrency:
+  group: build-steamdeck-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  build-minimal:
+    name: Build minimal KDE base for Steam Deck
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.image-version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read image version
+        id: image-version
+        shell: bash
+        run: |
+          current="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "VERSION must contain a semantic version (MAJOR.MINOR.PATCH)." >&2
+            exit 1
+          fi
+          echo "version=$current" >> "$GITHUB_OUTPUT"
+          mkdir -p files/system/etc
+          printf '%s\n' "$current" > files/system/etc/lyd-atomic-version
+      - name: Build and publish minimal base
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-minimal.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
+  build-steamdeck:
+    name: Build and publish Steam Deck image
+    needs: [build-minimal]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image version
+        env:
+          LYD_ATOMIC_VERSION: ${{ needs.build-minimal.outputs.version }}
+        run: |
+          mkdir -p files/system/etc
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+      - name: Build and publish Steam Deck image
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-steamdeck.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
