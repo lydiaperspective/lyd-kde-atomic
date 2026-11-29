@@ -5,6 +5,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/build-steamdeck.yml"
       - "recipes/lyd-atomic-steamdeck.yml"
       - "files/steamdeck/**"
       - "files/scripts/configure-steamdeck.sh"
