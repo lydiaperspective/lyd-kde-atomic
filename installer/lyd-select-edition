@@ -1,0 +1,46 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+if [[ "${EUID}" -ne 0 ]]; then
+    echo "This helper must be run as root." >&2
+    exit 1
+fi
+
+case "${1:-}" in
+    workstation)
+        image="ghcr.io/lydiaperspective/lyd-atomic-workstation:latest"
+        ;;
+    nvidia-gaming)
+        image="ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest"
+        ;;
+    steamdeck)
+        image="ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest"
+        ;;
+    server)
+        image="ghcr.io/lydiaperspective/lyd-atomic-server:latest"
+        ;;
+    htpc)
+        image="ghcr.io/lydiaperspective/lyd-atomic-htpc:latest"
+        ;;
+    *)
+        echo "Unknown Lyd Atomic edition: ${1:-<empty>}" >&2
+        exit 2
+        ;;
+esac
+
+defaults="/usr/share/anaconda/interactive-defaults.ks"
+tmp="$(mktemp "${defaults}.XXXXXX")"
+trap 'rm -f -- "${tmp}"' EXIT
+
+cat > "${tmp}" <<EOF
+# Selected by the Lyd Atomic live installer launcher.
+# The image is pulled from GHCR during installation.
+bootc --source-imgref=registry:${image} --target-imgref=${image}
+EOF
+
+chown root:root "${tmp}"
+chmod 0644 "${tmp}"
+mv -f -- "${tmp}" "${defaults}"
+trap - EXIT
+
+echo "Selected Lyd Atomic image: ${image}"
