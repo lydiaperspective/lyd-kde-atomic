@@ -74,7 +74,15 @@ if not session_seen:
 path.write_text("\n".join(out) + "\n")
 PY
 
-enable_if_present sddm.service
+# The minimal Kinoite base may already point display-manager.service at
+# Plasma Login. Steam Deck requires SDDM for its Gamescope session, so replace
+# that existing alias rather than letting systemctl enable fail on the conflict.
+if systemctl cat sddm.service >/dev/null 2>&1; then
+  systemctl enable --force sddm.service
+else
+  echo "Steam Deck: required SDDM unit is missing" >&2
+  exit 1
+fi
 enable_if_present tailscaled.service
 enable_if_present bluetooth.service
 enable_if_present fwupd.service
