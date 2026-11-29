@@ -74,6 +74,7 @@ jobs:
               flags=re.S,
           )
           assert count == 1, "Could not remove Bazzite installer payload pull block"
+          text = text.replace("INSTALL_IMAGE_PAYLOAD=${INSTALL_IMAGE_PAYLOAD:?}\\n", "")
           build.write_text(text)
 
           hook = Path("bazzite/installer/titanoboa_hook_postrootfs.sh")
@@ -95,6 +96,7 @@ jobs:
           )
           assert "podman images" not in text
           assert "ostreecontainer --url=" not in text
+          text = text.replace("%include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks\\n", "")
           hook.write_text(text)
 
           containerfile = Path("bazzite/installer/Containerfile")
@@ -102,7 +104,9 @@ jobs:
           text += """
           # Lyd Atomic edition selector; target images are pulled by Anaconda at install time.
           COPY lyd-addon /usr/share/anaconda/addons/com_lyd_atomic_edition
-          COPY lyd-interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
+          COPY lyd-interactive-defaults.ks /tmp/lyd-interactive-defaults.ks
+          RUN cat /tmp/lyd-interactive-defaults.ks >> /usr/share/anaconda/interactive-defaults.ks && \\
+              rm -f /tmp/lyd-interactive-defaults.ks
           """
           containerfile.write_text(text)
           PY
