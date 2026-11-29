@@ -35,8 +35,8 @@ modules:
         - terra-gamescope
         - terra-gamescope-libs
         - terra-gamescope-libs.i686
-        - terra-mangohud
-        - terra-mangohud.i686
+        - mangohud
+        - mangohud.i686
         - gamescope-session-ogui-steam
         - steamos-manager-powerstation
         - jupiter-fan-control
