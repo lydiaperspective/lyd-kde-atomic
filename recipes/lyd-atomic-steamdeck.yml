@@ -2,7 +2,7 @@
 name: lyd-atomic-steamdeck
 description: Lyd Steam Deck edition built on Lyd KDE Atomic Minimal with a separate Steam Deck package image and Lyd integration.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-packages
-image-version: "latest"
+image-version: "br-feature_steamdeck-package-layer-45"
 modules:
   - type: files
     files:
