@@ -1,8 +1,8 @@
 [Unit]
-Description=Enable Wi-Fi radios in the Lyd Atomic live installer
+Description=Enable Wi-Fi radios in the Lyd Atomic KDE live environment
 Wants=NetworkManager.service
 After=NetworkManager.service
-Before=anaconda.target
+Before=graphical.target
 
 [Service]
 Type=oneshot
@@ -11,4 +11,4 @@ ExecStart=/usr/bin/nmcli radio wifi on
 RemainAfterExit=yes
 
 [Install]
-WantedBy=anaconda.target
+WantedBy=graphical.target

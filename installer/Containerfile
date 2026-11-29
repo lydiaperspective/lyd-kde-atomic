@@ -1,11 +1,13 @@
-FROM quay.io/fedora/fedora-bootc:45
+FROM ghcr.io/lydiaperspective/lyd-atomic-minimal:latest
 
+# Add Anaconda to the same KDE Minimal system used as the live desktop.
 RUN dnf5 install -y \
     anaconda \
     anaconda-tui \
     anaconda-install-img-deps \
     anaconda-dracut \
     anaconda-widgets \
+    anaconda-live \
     dracut-config-generic \
     dracut-network \
     NetworkManager \
@@ -19,43 +21,60 @@ RUN dnf5 install -y \
     iwlwifi-dvm-firmware \
     net-tools \
     grub2-efi-x64-cdboot \
-    plymouth \
-    plymouth-plugin-script \
-    plymouth-scripts \
     grub2-tools \
     grub2-tools-extra \
-    librsvg2-tools \
-    xcursorgen \
+    xorrisofs \
+    squashfs-tools \
+    jq \
     git \
     default-fonts-core-sans \
     default-fonts-other-sans \
     google-noto-sans-cjk-fonts \
-    xorrisofs \
-    squashfs-tools \
-    jq \
-    dconf \
+    sudo \
     && dnf5 clean all
 
-# Keep the live GNOME/Anaconda UI usable on compact high-DPI displays such as
-# the Steam Deck (1280x800). A 1x UI scale alone does not reduce GTK text size.
-RUN install -d /etc/dconf/profile /etc/dconf/db/local.d /etc/environment.d && \
-    printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user && \
-    printf '[org/gnome/desktop/interface]\nscaling-factor=uint32 1\ntext-scaling-factor=0.85\n' > /etc/dconf/db/local.d/00-installer-display && \
-    printf 'GDK_SCALE=1\nGDK_DPI_SCALE=0.85\n' > /etc/environment.d/90-lyd-installer-display.conf && \
-    dconf update
+# Create a passwordless live session account. It exists only in the live ISO.
+RUN useradd --create-home --shell /bin/bash --groups wheel liveuser && \
+    passwd -d liveuser && \
+    install -d -m 0750 /etc/sudoers.d && \
+    printf 'liveuser ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-liveuser && \
+    chmod 0440 /etc/sudoers.d/90-liveuser && \
+    visudo -cf /etc/sudoers.d/90-liveuser
 
-# Ensure wireless networking is available in the live installer environment.
-# Anaconda boots anaconda.target rather than multi-user.target, so explicitly
-# pull NetworkManager into that target as well.
+# Boot directly into KDE Plasma and sign in to the temporary live session.
+RUN install -d /etc/sddm.conf.d && \
+    printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
+    ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
+    systemctl enable sddm.service NetworkManager.service
+
+# Add the Anaconda live installer to the application menu and desktop.
+RUN install -d -o liveuser -g liveuser /home/liveuser/Desktop && \
+    install -d /usr/share/applications && \
+    printf '%s\n' \
+      '[Desktop Entry]' \
+      'Type=Application' \
+      'Name=Install Lyd Atomic' \
+      'GenericName=System Installer' \
+      'Comment=Install a Lyd Atomic edition to this computer' \
+      'Exec=liveinst' \
+      'Icon=system-software-install' \
+      'Terminal=false' \
+      'Categories=System;' \
+      'StartupNotify=true' \
+      > /usr/share/applications/lyd-atomic-installer.desktop && \
+    install -o liveuser -g liveuser -m 0755 \
+      /usr/share/applications/lyd-atomic-installer.desktop \
+      /home/liveuser/Desktop/lyd-atomic-installer.desktop
+
+# Ensure wireless networking is available in the live desktop session.
 COPY installer/lyd-installer-wifi.service /usr/lib/systemd/system/lyd-installer-wifi.service
-RUN systemctl enable NetworkManager.service && \
-    mkdir -p /etc/systemd/system/anaconda.target.wants && \
-    ln -sfn /usr/lib/systemd/system/NetworkManager.service /etc/systemd/system/anaconda.target.wants/NetworkManager.service && \
-    ln -sfn /usr/lib/systemd/system/lyd-installer-wifi.service /etc/systemd/system/anaconda.target.wants/lyd-installer-wifi.service
+RUN mkdir -p /etc/systemd/system/graphical.target.wants && \
+    ln -sfn /usr/lib/systemd/system/lyd-installer-wifi.service \
+      /etc/systemd/system/graphical.target.wants/lyd-installer-wifi.service
 
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
-# Pull the same pinned Mystical theme revision used by the installed images.
+# Pull the same pinned Mystical boot theme revision used by installed images.
 RUN git clone --quiet --filter=blob:none https://github.com/lydiaperspective/lyd-kde-themes.git /tmp/lyd-kde-themes && \
     git -C /tmp/lyd-kde-themes checkout --quiet 9fd97cf008e3fad169e8b61c612e736a7c16686d && \
     bash /tmp/lyd-kde-themes/scripts/install-mystical-boot-assets.sh && \
@@ -73,7 +92,6 @@ COPY installer/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 
 RUN mkdir -p /usr/share/anaconda
 COPY installer/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
-
 COPY installer/addon/com_lyd_atomic_edition /usr/share/anaconda/addons/com_lyd_atomic_edition
 
 RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/passwd && \
@@ -82,7 +100,6 @@ RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/p
 
 RUN mv /usr/share/anaconda/list-harddrives-stub /usr/bin/list-harddrives && \
     mv /usr/share/dnf5/repos.d /etc/anaconda.repos.d && \
-    ln -s /lib/systemd/system/anaconda.target /etc/systemd/system/default.target && \
     rm -v /usr/lib/systemd/system-generators/systemd-gpt-auto-generator
 
 RUN ln -s /usr/lib/systemd/system/anaconda-shell@.service /usr/lib/systemd/system/autovt@.service
