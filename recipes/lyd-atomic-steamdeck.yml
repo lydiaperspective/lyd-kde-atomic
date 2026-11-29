@@ -23,6 +23,7 @@ modules:
     repos:
       copr:
         - ublue-os/bazzite
+        - ycollet/audinux
       nonfree: rpmfusion
     install:
       packages:
@@ -42,6 +43,8 @@ modules:
         - jupiter-hw-support-btrfs
         - galileo-mura
         - steamdeck-dsp
+        - ladspa-noise-suppression-for-voice
+        - license-noise-suppression-for-voice
         - powerbuttond
         - inputplumber
         - hid-replay
