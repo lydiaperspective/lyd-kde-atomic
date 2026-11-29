@@ -82,14 +82,15 @@ cat "${parts[@]}" > "$output"
 }
 
 echo "Reconstructed and verified: $output"
-read -r -p "Delete downloaded ISO parts and SHA-256 files? [y/N] " answer
+read -r -p "Delete downloaded ISO parts, checksum, and this recombination script? [y/N] " answer
 case "$answer" in
   y|Y|yes|YES)
-    rm -f "${parts[@]}" "$checksum"
-    echo "Parts and checksum files deleted."
+    script_path="$DIR/$(basename -- "$0")"
+    rm -f -- "${parts[@]}" "$checksum" "$script_path"
+    echo "ISO parts, checksum, and recombination script deleted."
     ;;
   *)
-    echo "Parts and checksum files retained."
+    echo "ISO parts, checksum, and recombination script retained."
     ;;
 esac
 RECOMBINE
