@@ -21,6 +21,8 @@ modules:
         - terra-release-extras
   - type: dnf
     repos:
+      copr:
+        - ublue-os/bazzite
       nonfree: rpmfusion
     install:
       packages:
