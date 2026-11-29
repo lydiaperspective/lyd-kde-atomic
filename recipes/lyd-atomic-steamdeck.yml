@@ -8,6 +8,10 @@ modules:
     files:
       - source: steamdeck
         destination: /
+      - source: system/etc/modules-load.d/lyd-steam-input.conf
+        destination: /etc/modules-load.d/lyd-steam-input.conf
+      - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
+        destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
   - type: dnf
     repos:
       nonfree: rpmfusion

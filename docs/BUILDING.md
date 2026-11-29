@@ -92,7 +92,7 @@ Published as `ghcr.io/lydiaperspective/lyd-atomic-server:latest`.
 
 ## GitHub Actions
 
-The regular build workflow builds four independent component images first: shared workstation base, NVIDIA 580 base, NVIDIA open base and server. Once those are published, it builds the final workstation, NVIDIA gaming and Steam Deck images. Pull requests validate the independent component recipes; final images are built on pushes because their custom parent images must already exist in GHCR.
+The regular build workflow builds the shared workstation and minimal KDE bases, then the NVIDIA 580, NVIDIA open and server component images. It builds the final workstation, NVIDIA gaming and Steam Deck images after their parent images are available. Pull requests validate the independent component recipes; final images are built on pushes because their custom parent images must already exist in GHCR.
 
 **Build all images and latest ISO** builds the complete set and then creates an ISO for the selected final edition. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts one already-published final image to a single-edition ISO.
 
@@ -104,7 +104,7 @@ The installer offers:
 - **NVIDIA Gaming Workstation** — proprietary NVIDIA 580, Steam, GameMode, MangoHud, Gamescope, Protontricks, ProtonPlus, Lutris, Heroic, virtualization, development tools and Mystical theme.
 - **Server** — headless Fedora bootc server with Podman, Cockpit, SSH, firewalld and KVM/libvirt.
 - **HTPC (Plasma Bigscreen)** — living-room interface with controller navigation and media apps.
-- **Steam Deck** — Bazzite Deck based handheld image with Steam Gaming Mode (Gamescope), Plasma Bigscreen desktop mode and Deck hardware support.
+- **Steam Deck** — Lyd minimal KDE based handheld image with automatic Steam Gaming Mode (Gamescope), KDE Plasma desktop mode, Valve hardware support, Bluetooth, Tailscale and firmware updates.
 
 The selected image is downloaded from GHCR during installation; the operating-system images are not embedded in the ISO. An internet connection is required. Test the ISO in a UEFI virtual machine before physical installation and verify edition selection, storage layout, user creation, login, updates and rollback.
 

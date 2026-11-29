@@ -12,6 +12,7 @@ on:
           - workstation
           - nvidia-gaming
           - server
+          - steamdeck
 
 concurrency:
   group: build-all-and-iso-${{ github.ref }}
@@ -32,6 +33,8 @@ jobs:
         include:
           - flavour: base
             recipe: lyd-atomic-base.yml
+          - flavour: minimal
+            recipe: lyd-atomic-minimal.yml
           - flavour: nvidia
             recipe: lyd-atomic-nvidia.yml
           - flavour: nvidia-open
@@ -114,6 +117,7 @@ jobs:
             workstation) IMAGE_NAME="lyd-atomic-workstation" ;;
             nvidia-gaming) IMAGE_NAME="lyd-atomic-nvidia-gaming" ;;
             server) IMAGE_NAME="lyd-atomic-server" ;;
+            steamdeck) IMAGE_NAME="lyd-atomic-steamdeck" ;;
             *) echo "Unknown image flavour: $IMAGE_FLAVOUR" >&2; exit 1 ;;
           esac
 
