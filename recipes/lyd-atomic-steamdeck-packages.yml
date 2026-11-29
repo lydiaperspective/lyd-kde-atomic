@@ -1,0 +1,86 @@
+---
+name: lyd-atomic-steamdeck-packages
+description: Steam Deck gaming, Gamescope, controller, firmware and hardware packages layered on Lyd KDE Atomic Minimal.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-minimal
+image-version: "latest"
+modules:
+  # Keep the Terra repository and Steam Input device configuration with the
+  # package layer so the final Steam Deck image only contains Lyd integration.
+  - type: files
+    files:
+      - source: steamdeck/etc/yum.repos.d/terra.repo
+        destination: /etc/yum.repos.d/terra.repo
+      - source: system/etc/modules-load.d/lyd-steam-input.conf
+        destination: /etc/modules-load.d/lyd-steam-input.conf
+      - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
+        destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
+  # Terra's Deck hardware and Gamescope packages are published in its Extras
+  # subrepo. Install the release package first so DNF can see that repository.
+  - type: dnf
+    install:
+      packages:
+        - terra-release-extras
+  # Use SDDM as the one display manager, matching the Bazzite Deck setup.
+  - type: dnf
+    install:
+      packages:
+        - sddm
+    remove:
+      auto-remove: false
+      packages:
+        - plasma-login-manager
+  - type: dnf
+    repos:
+      copr:
+        - ublue-os/bazzite
+        - ycollet/audinux
+      nonfree: rpmfusion
+    install:
+      packages:
+        - steam
+        - steam-devices
+        - fdk-aac-free
+        - fdk-aac-free.i686
+        - gamemode
+        - terra-gamescope
+        - terra-gamescope-libs
+        - terra-gamescope-libs.i686
+        - mangohud
+        - mangohud.i686
+        - gamescope-session-ogui-steam
+        - steamos-manager-powerstation
+        - jupiter-fan-control
+        - jupiter-hw-support-btrfs
+        - galileo-mura
+        - steamdeck-dsp
+        - ladspa-noise-suppression-for-voice
+        - license-noise-suppression-for-voice
+        - powerbuttond
+        - inputplumber
+        - hid-replay
+        - vpower
+        - steam-notif-daemon
+        - plasma-applet-tdp-control
+        - qt6-qtvirtualkeyboard
+        - xorg-x11-server-Xvfb
+        - bluez
+        - bluez-tools
+        - fwupd
+        - fwupd-plugin-uefi-capsule-data
+        - fwupd-plugin-modem-manager
+        - tailscale
+        - NetworkManager-wifi
+        - wireless-regdb
+        - linux-firmware
+        - socat
+        - zstd
+        - zenity
+        - newt
+        - acpica-tools
+        - acpid
+        - python-vdf
+        - python-crcmod
+        - vulkan-tools
+        - mesa-dri-drivers.i686
+        - mesa-vulkan-drivers.i686
+        - vulkan-loader.i686
