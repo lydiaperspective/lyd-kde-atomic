@@ -51,8 +51,9 @@ jobs:
           BAZZITE_REF: b42cdec64f91b8218ff710724099cce6245805e0
         run: |
           set -Eeuo pipefail
-          git clone https://github.com/ublue-os/bazzite.git bazzite
+          git clone --recurse-submodules https://github.com/ublue-os/bazzite.git bazzite
           git -C bazzite checkout --detach "$BAZZITE_REF"
+          git -C bazzite submodule update --init --recursive
           test -f bazzite/installer/Containerfile
           test -f bazzite/installer/build.sh
 
