@@ -13,7 +13,7 @@
         <property name="hexpand">True</property>
         <property name="vexpand">True</property>
         <property name="orientation">vertical</property>
-        <property name="spacing">6</property>
+        <property name="spacing">4</property>
         <child internal-child="nav_box">
           <object class="GtkEventBox" id="AnacondaSpokeWindow-nav_box1">
             <property name="can-focus">False</property>
@@ -42,11 +42,11 @@
                 <property name="hexpand">True</property>
                 <property name="vexpand">True</property>
                 <property name="orientation">vertical</property>
-                <property name="spacing">18</property>
-                <property name="margin-start">32</property>
-                <property name="margin-end">32</property>
-                <property name="margin-top">32</property>
-                <property name="margin-bottom">32</property>
+                <property name="spacing">8</property>
+                <property name="margin-start">16</property>
+                <property name="margin-end">16</property>
+                <property name="margin-top">12</property>
+                <property name="margin-bottom">12</property>
                 <child>
                   <object class="GtkLabel" id="editionHeading">
                     <property name="visible">True</property>
@@ -55,7 +55,7 @@
                     <property name="xalign">0</property>
                     <attributes>
                       <attribute name="weight" value="bold"/>
-                      <attribute name="scale" value="1.35"/>
+                      <attribute name="scale" value="1.15"/>
                     </attributes>
                   </object>
                 </child>
@@ -63,7 +63,7 @@
                   <object class="GtkLabel" id="editionDescription">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="label">Select the system you want installed. The installer downloads only this edition from GitHub Container Registry, so an internet connection is required.</property>
+                    <property name="label">Select the system to install. An internet connection is required to download it.</property>
                     <property name="wrap">True</property>
                     <property name="xalign">0</property>
                   </object>
@@ -79,11 +79,11 @@
                   <object class="GtkLabel" id="editionDetails">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="label">KDE Workstation: Standard graphics, virtualization, development tools and the Mystical theme. Includes printing/scanning, Waterfox and SyncThingy.
-NVIDIA Gaming Workstation: Proprietary NVIDIA 580 driver, Steam, GameMode, MangoHud, Gamescope, Lutris, Heroic, ProtonPlus, virtualization, development tools and the Mystical theme.
-Steam Deck: Bazzite Deck based handheld image with Steam Gaming Mode (Gamescope), Plasma Bigscreen desktop mode and Deck hardware support.
-Server: Headless Fedora bootc server with Podman, Cockpit and KVM/libvirt.
-HTPC: Lightweight Plasma Bigscreen living-room interface with first-user autologin, controller navigation, Jellyfin Desktop, Finamp, Spotify and FCast Receiver. Includes legacy Intel VA-API support for older integrated graphics.</property>
+                    <property name="label">Workstation: KDE desktop and development tools.
+NVIDIA Gaming: KDE desktop with proprietary NVIDIA graphics and gaming tools.
+Steam Deck: Steam Gaming Mode, KDE Plasma desktop, Deck controls and power support.
+Server: Headless server with Podman and Cockpit.
+HTPC: Living-room Plasma Bigscreen interface and media apps.</property>
                     <property name="wrap">True</property>
                     <property name="xalign">0</property>
                     <property name="yalign">0</property>
@@ -93,7 +93,7 @@ HTPC: Lightweight Plasma Bigscreen living-room interface with first-user autolog
                   <object class="GtkLabel" id="editionNetworkWarning">
                     <property name="visible">True</property>
                     <property name="can-focus">False</property>
-                    <property name="label">Important: keep the computer connected to the internet throughout installation. The selected image is not bundled on this ISO.</property>
+                    <property name="label">Keep the computer connected to the internet during installation. The selected image is downloaded separately.</property>
                     <property name="wrap">True</property>
                     <property name="xalign">0</property>
                   </object>

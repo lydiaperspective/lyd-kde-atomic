@@ -36,11 +36,12 @@ RUN dnf5 install -y \
     dconf \
     && dnf5 clean all
 
-# Keep GNOME Kiosk and Anaconda at 100% scale on compact displays such as the
-# Steam Deck's 1280x800 screen so the installer controls fit on screen.
-RUN install -d /etc/dconf/profile /etc/dconf/db/local.d && \
+# Keep the live GNOME/Anaconda UI usable on compact high-DPI displays such as
+# the Steam Deck (1280x800). A 1x UI scale alone does not reduce GTK text size.
+RUN install -d /etc/dconf/profile /etc/dconf/db/local.d /etc/environment.d && \
     printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user && \
-    printf '[org/gnome/desktop/interface]\nscaling-factor=uint32 1\n' > /etc/dconf/db/local.d/00-installer-display && \
+    printf '[org/gnome/desktop/interface]\nscaling-factor=uint32 1\ntext-scaling-factor=0.85\n' > /etc/dconf/db/local.d/00-installer-display && \
+    printf 'GDK_SCALE=1\nGDK_DPI_SCALE=0.85\n' > /etc/environment.d/90-lyd-installer-display.conf && \
     dconf update
 
 # Ensure wireless networking is available in the live installer environment.
