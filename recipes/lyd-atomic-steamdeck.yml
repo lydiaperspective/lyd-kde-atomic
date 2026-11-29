@@ -19,6 +19,16 @@ modules:
     install:
       packages:
         - terra-release-extras
+  # Match Bazzite's Deck display-manager setup: use SDDM and remove
+  # Plasma Login Manager so there is only one display-manager provider.
+  - type: dnf
+    install:
+      packages:
+        - sddm
+    remove:
+      auto-remove: false
+      packages:
+        - plasma-login-manager
   - type: dnf
     repos:
       copr:
@@ -52,6 +62,7 @@ modules:
         - steam-notif-daemon
         - plasma-applet-tdp-control
         - qt6-qtvirtualkeyboard
+        - xorg-x11-server-Xvfb
         - bluez
         - bluez-tools
         - fwupd
