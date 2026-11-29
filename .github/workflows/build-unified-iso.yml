@@ -1,4 +1,4 @@
-name: Build unified installer ISO
+name: Build unified KDE live installer ISO
 
 on:
   push:
@@ -7,16 +7,41 @@ on:
       - '.github/workflows/build-unified-iso.yml'
       - 'files/scripts/publish-iso-release.sh'
   workflow_dispatch:
+
 concurrency:
   group: unified-iso-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: write
-  packages: read
+  packages: write
+  id-token: write
 
 jobs:
+  build-minimal:
+    name: Build KDE Minimal live desktop base
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and publish KDE Minimal
+        uses: blue-build/github-action@v1
+        with:
+          recipe: recipes/lyd-atomic-minimal.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: 0
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
   iso:
+    name: Build KDE live ISO
+    needs: build-minimal
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -27,38 +52,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y podman
 
-      - name: Build custom Anaconda installer container
-        run: |
-          set -Eeuo pipefail
-          sudo podman build --pull=always \
-            --file installer/Containerfile \
-            --tag localhost/lyd-atomic-installer:latest .
+      - name: Login to GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
 
-      - name: Build unified ISO with Image Builder
-        run: |
-          set -Eeuo pipefail
-          mkdir -p output
+      - name: Build KDE Minimal live ISO
+        run: bash installer/build-live-iso.sh output
 
-          sudo podman run --rm --privileged \
-            --security-opt label=disable \
-            -v "$PWD/output:/output" \
-            -v /var/lib/containers/storage:/var/lib/containers/storage \
-            ghcr.io/osbuild/image-builder-cli:latest \
-            build \
-            --bootc-ref localhost/lyd-atomic-installer:latest \
-            --bootc-default-fs btrfs \
-            --output-dir /output \
-            bootc-generic-iso
-
-          mapfile -t iso_files < <(find output -maxdepth 1 -type f -name '*.iso' -print)
-          if [[ ${#iso_files[@]} -ne 1 ]]; then
-            echo "Expected exactly one ISO, found ${#iso_files[@]}" >&2
-            exit 1
-          fi
-          mv "${iso_files[0]}" output/lyd-kde-atomic.iso
-          test -s output/lyd-kde-atomic.iso
-
-      - name: Publish ISO to GitHub Releases
+      - name: Publish live ISO to GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -72,7 +74,7 @@ jobs:
       - name: Upload ISO build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lyd-atomic-unified-installer-iso
+          name: lyd-kde-live-iso
           path: output/
           if-no-files-found: error
           retention-days: 14
