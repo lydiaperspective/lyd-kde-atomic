@@ -34,7 +34,7 @@ jobs:
       - name: Build and publish ${{ matrix.flavour }} component
         uses: blue-build/github-action@v1
         with:
-          recipe: recipes/${{ matrix.recipe }}
+          recipe: ${{ matrix.recipe }}
           registry: ghcr.io
           registry_namespace: lydiaperspective
           registry_token: ${{ secrets.GITHUB_TOKEN }}
@@ -64,7 +64,7 @@ jobs:
       - name: Build and publish ${{ matrix.flavour }}
         uses: blue-build/github-action@v1
         with:
-          recipe: recipes/${{ matrix.recipe }}
+          recipe: ${{ matrix.recipe }}
           registry: ghcr.io
           registry_namespace: lydiaperspective
           registry_token: ${{ secrets.GITHUB_TOKEN }}
