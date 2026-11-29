@@ -56,6 +56,11 @@ jobs:
           git -C bazzite submodule update --init --recursive
           test -f bazzite/installer/Containerfile
           test -f bazzite/installer/build.sh
+          # Bazzite's postrootfs hook normally discovers an image named
+          # bazzite*. Point it at our locally pulled Lyd Deck payload instead.
+          sed -i "s/'bazzite\\*'/'lyd-atomic-steamdeck*'/g" \
+            bazzite/installer/titanoboa_hook_postrootfs.sh
+          test "$(grep -c "lyd-atomic-steamdeck\\*" bazzite/installer/titanoboa_hook_postrootfs.sh)" -ge 2
 
       - name: Build Bazzite live installer with Lyd Steam Deck payload
         env:
