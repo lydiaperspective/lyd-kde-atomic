@@ -69,7 +69,12 @@ fi
 safe_image_tag="$(printf '%s' "$image_tag" | tr -c 'A-Za-z0-9._-' '-')"
 release_tag="iso-$edition-$safe_image_tag"
 release_title="Lyd Atomic $edition ISO ($image_tag)"
-release_notes="Unified Lyd Atomic installer ISO. The installer downloads the selected edition during installation.\n\nThe ISO is named **lyd-atomic.iso**. SHA-256 checksum is included. If split into multiple assets, download every `lyd-atomic.iso.part-*` file and `recombine-iso.sh` into one directory, then run the script."
+release_notes="$(cat <<'NOTES'
+Unified Lyd Atomic installer ISO. The installer downloads the selected edition during installation.
+
+The ISO is named **lyd-atomic.iso**. SHA-256 checksum is included. If split into multiple assets, download every `lyd-atomic.iso.part-*` file and `recombine-iso.sh` into one directory, then run the script.
+NOTES
+)"
 
 if gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
   echo "Updating existing release $release_tag without deleting it."
