@@ -2,6 +2,15 @@ name: Build Lyd Steam Deck
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-steamdeck.yml"
+      - "recipes/lyd-atomic-steamdeck.yml"
+      - "files/steamdeck/**"
+      - "files/scripts/configure-steamdeck.sh"
+      - "files/system/etc/modules-load.d/lyd-steam-input.conf"
+      - "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules"
   push:
     branches: [main]
     paths:
@@ -49,6 +58,7 @@ jobs:
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          push: true
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}

@@ -1,14 +1,15 @@
-name: Build unified installer ISO
+name: Build unified Bazzite-based Lyd Atomic installer ISO
 
 on:
   push:
     paths:
-      - 'installer/**'
-      - '.github/workflows/build-unified-iso.yml'
-      - 'files/scripts/publish-iso-release.sh'
+      - "installer/**"
+      - ".github/workflows/build-unified-iso.yml"
+      - "files/scripts/publish-iso-release.sh"
   workflow_dispatch:
+
 concurrency:
-  group: unified-iso-${{ github.ref }}
+  group: unified-bazzite-installer-iso-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -17,62 +18,139 @@ permissions:
 
 jobs:
   iso:
+    name: Build unified Bazzite live installer
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out repository
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@v2
+        with:
+          tool-cache: true
+
+      - name: Check out Lyd repository
         uses: actions/checkout@v4
 
-      - name: Install Podman
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y podman
-
-      - name: Build custom Anaconda installer container
+      - name: Mount Btrfs container storage
         run: |
           set -Eeuo pipefail
-          sudo podman build --pull=always \
-            --file installer/Containerfile \
-            --tag localhost/lyd-atomic-installer:latest .
+          sudo truncate -s 110G /mnt/podman-storage.img
+          sudo mkfs.btrfs -f -m single -d single /mnt/podman-storage.img
+          sudo podman system reset --force
+          sudo systemctl stop podman.service
+          LOOP=$(sudo losetup --find --show --direct-io=on /mnt/podman-storage.img)
+          sudo mkdir -p /mnt/podman-storage
+          sudo mount -o compress-force=zstd:2,discard=async,noatime "$LOOP" /mnt/podman-storage
+          sudo mkdir -p /mnt/podman-storage/storage /mnt/podman-storage/tmp
+          sudo mount --bind /mnt/podman-storage/storage /var/lib/containers/storage
+          sudo systemctl start podman.service
 
-      - name: Build unified ISO with Image Builder
+      - name: Fetch pinned Bazzite installer sources
+        env:
+          BAZZITE_REF: b42cdec64f91b8218ff710724099cce6245805e0
+        run: |
+          set -Eeuo pipefail
+          git clone --recurse-submodules https://github.com/ublue-os/bazzite.git bazzite
+          git -C bazzite checkout --detach "$BAZZITE_REF"
+          git -C bazzite submodule update --init --recursive
+          test -f bazzite/installer/Containerfile
+          test -f bazzite/installer/build.sh
+          cp -a installer/addon/com_lyd_atomic_edition bazzite/installer/lyd-addon
+          cp installer/interactive-defaults.ks bazzite/installer/lyd-interactive-defaults.ks
+
+          # The live ISO is only the installer. Do not pull or embed any target
+          # OS image while building it; Anaconda pulls the selected registry
+          # image after the user chooses an edition.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          build = Path("bazzite/installer/build.sh")
+          text = build.read_text()
+          text, count = re.subn(
+              r"# Pull the container image to be installed\n.*?(?=# Determine desktop environment)",
+              "",
+              text,
+              flags=re.S,
+          )
+          assert count == 1, "Could not remove Bazzite installer payload pull block"
+          text = re.sub(r"^INSTALL_IMAGE_PAYLOAD=.*\n", "", text, flags=re.M)
+          build.write_text(text)
+
+          hook = Path("bazzite/installer/titanoboa_hook_postrootfs.sh")
+          text = hook.read_text()
+          text = re.sub(
+              r"imageref=.*?\nimagetag=.*?\n",
+              'imageref="ghcr.io/ublue-os/bazzite"\nimagetag="stable"\n',
+              text,
+              count=1,
+              flags=re.S,
+          )
+          text = re.sub(r"^ostreecontainer --url=.*?\n", "", text, flags=re.M)
+          text = re.sub(
+              r"cat <<EOF >>/usr/share/anaconda/post-scripts/install-configure-upgrade.ks\n.*?\nEOF\n",
+              "",
+              text,
+              count=1,
+              flags=re.S,
+          )
+          assert "podman images" not in text
+          assert "ostreecontainer --url=" not in text
+          text = re.sub(r"^%include /usr/share/anaconda/post-scripts/install-configure-upgrade\.ks\n", "", text, flags=re.M)
+          hook.write_text(text)
+
+          containerfile = Path("bazzite/installer/Containerfile")
+          text = containerfile.read_text()
+          text += """
+          # Lyd Atomic edition selector; target images are pulled by Anaconda at install time.
+          COPY lyd-addon /usr/share/anaconda/addons/com_lyd_atomic_edition
+          COPY lyd-interactive-defaults.ks /tmp/lyd-interactive-defaults.ks
+          RUN cat /tmp/lyd-interactive-defaults.ks >> /usr/share/anaconda/interactive-defaults.ks && \\
+              rm -f /tmp/lyd-interactive-defaults.ks
+          """
+          containerfile.write_text(text)
+          PY
+
+      - name: Build Bazzite live installer without OS payloads
+        run: |
+          set -Eeuo pipefail
+          sudo env TMPDIR=/mnt/podman-storage/tmp podman build \
+            --pull=always \
+            --cap-add sys_admin \
+            --security-opt label=disable \
+            --build-arg BASE_IMAGE=ghcr.io/ublue-os/bazzite:stable \
+            --build-arg FLATPAK_DIR_SHORTNAME=kde_flatpaks \
+            --tag localhost/lyd-atomic-unified-installer:latest \
+            bazzite/installer/
+
+      - name: Build unified Lyd Atomic live ISO
+        id: build-iso
+        uses: ublue-os/titanoboa@5c457c3d0518bd17e754be0fd98a60d29d26abb4
+        with:
+          image-ref: localhost/lyd-atomic-unified-installer:latest
+          iso-dest: lyd-atomic.iso
+
+      - name: Prepare ISO and checksum
         run: |
           set -Eeuo pipefail
           mkdir -p output
+          mv "${{ steps.build-iso.outputs.iso-dest }}" output/lyd-atomic.iso
+          test -s output/lyd-atomic.iso
 
-          sudo podman run --rm --privileged \
-            --security-opt label=disable \
-            -v "$PWD/output:/output" \
-            -v /var/lib/containers/storage:/var/lib/containers/storage \
-            ghcr.io/osbuild/image-builder-cli:latest \
-            build \
-            --bootc-ref localhost/lyd-atomic-installer:latest \
-            --bootc-default-fs btrfs \
-            --output-dir /output \
-            bootc-generic-iso
 
-          mapfile -t iso_files < <(find output -maxdepth 1 -type f -name '*.iso' -print)
-          if [[ ${#iso_files[@]} -ne 1 ]]; then
-            echo "Expected exactly one ISO, found ${#iso_files[@]}" >&2
-            exit 1
-          fi
-          mv "${iso_files[0]}" output/lyd-kde-atomic.iso
-          test -s output/lyd-kde-atomic.iso
+      - name: Upload unified ISO build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyd-atomic-unified-installer
+          path: output/lyd-atomic.iso
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Publish ISO to GitHub Releases
+      - name: Publish unified installer ISO
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
           set -Eeuo pipefail
           sudo chown -R "$(id -u):$(id -g)" output
           bash files/scripts/publish-iso-release.sh unified latest output
 
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: lyd-atomic-unified-installer-iso
-          path: output/
-          if-no-files-found: error
-          retention-days: 14
