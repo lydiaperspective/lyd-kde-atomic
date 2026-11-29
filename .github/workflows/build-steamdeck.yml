@@ -37,7 +37,7 @@ jobs:
           fi
           echo "version=$current" >> "$GITHUB_OUTPUT"
           mkdir -p files/system/etc
-          printf '%s\\n' "$current" > files/system/etc/lyd-atomic-version
+          printf '%s\n' "$current" > files/system/etc/lyd-atomic-version
       - name: Build and publish Steam Deck image
         uses: blue-build/github-action@v1
         with:
