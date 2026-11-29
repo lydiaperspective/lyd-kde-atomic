@@ -38,7 +38,6 @@ modules:
         - hid-replay
         - vpower
         - steam-notif-daemon
-        - sdgyrodsu
         - plasma-applet-tdp-control
         - qt6-qtvirtualkeyboard
         - bluez
