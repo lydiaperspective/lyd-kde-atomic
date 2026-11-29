@@ -60,7 +60,7 @@ RUN useradd --create-home --shell /bin/bash liveuser && \
     printf '%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-liveuser && \
     chmod 0440 /etc/sudoers.d/90-liveuser && \
     install -d /etc/sddm.conf.d /usr/share/applications && \
-    printf '[Autologin]\nUser=liveuser\nSession=plasmax11.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
+    printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
     systemctl enable sddm.service && \
     printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=liveinst\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
@@ -76,7 +76,9 @@ COPY installer/lyd-installer-wifi.service /usr/lib/systemd/system/lyd-installer-
 RUN systemctl enable NetworkManager.service && \
     mkdir -p /etc/systemd/system/anaconda.target.wants && \
     ln -sfn /usr/lib/systemd/system/NetworkManager.service /etc/systemd/system/anaconda.target.wants/NetworkManager.service && \
-    ln -sfn /usr/lib/systemd/system/lyd-installer-wifi.service /etc/systemd/system/anaconda.target.wants/lyd-installer-wifi.service
+    ln -sfn /usr/lib/systemd/system/lyd-installer-wifi.service /etc/systemd/system/anaconda.target.wants/lyd-installer-wifi.service && \
+    mkdir -p /etc/systemd/system/graphical.target.wants && \
+    ln -sfn /usr/lib/systemd/system/lyd-installer-wifi.service /etc/systemd/system/graphical.target.wants/lyd-installer-wifi.service
 
 RUN mkdir -p /boot/efi && cp -ra /usr/lib/efi/*/*/EFI /boot/efi
 
@@ -107,7 +109,6 @@ RUN echo "install:x:0:0:root:/root:/usr/libexec/anaconda/run-anaconda" >> /etc/p
 
 RUN mv /usr/share/anaconda/list-harddrives-stub /usr/bin/list-harddrives && \
     mv /usr/share/dnf5/repos.d /etc/anaconda.repos.d && \
-    ln -s /lib/systemd/system/anaconda.target /etc/systemd/system/default.target && \
     rm -v /usr/lib/systemd/system-generators/systemd-gpt-auto-generator
 
 RUN ln -s /usr/lib/systemd/system/anaconda-shell@.service /usr/lib/systemd/system/autovt@.service
