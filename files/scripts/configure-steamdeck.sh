@@ -1,88 +1,105 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Bazzite's SteamOS session manager reads this key when the user selects
-# "Exit to Desktop" from Steam Gaming Mode.
-platform=/usr/share/steamos-manager/platform.toml
-[[ -f "$platform" ]] || {
-    echo "Missing SteamOS platform configuration: $platform" >&2
-    exit 1
+enable_if_present() {
+  local unit="$1"
+  if systemctl cat "$unit" >/dev/null 2>&1; then
+    systemctl enable "$unit"
+  else
+    echo "Steam Deck: optional unit not present, skipping: $unit"
+  fi
 }
 
-python3 - "$platform" <<'PY'
+enable_global_if_present() {
+  local unit="$1"
+  if [[ -f "/usr/lib/systemd/user/$unit" || -f "/etc/systemd/user/$unit" ]]; then
+    systemctl --global enable "$unit"
+  else
+    echo "Steam Deck: optional user unit not present, skipping: $unit"
+  fi
+}
+
+SESSION_FILE=/usr/share/wayland-sessions/gamescope-session-ogui-steam.desktop
+if [[ ! -f "$SESSION_FILE" ]]; then
+  echo "Missing Gamescope Steam session: $SESSION_FILE" >&2
+  exit 1
+fi
+
+PLATFORM=/usr/share/steamos-manager/platform.toml
+if [[ ! -f "$PLATFORM" ]]; then
+  echo "Missing SteamOS Manager platform configuration: $PLATFORM" >&2
+  exit 1
+fi
+
+python3 - "$PLATFORM" <<'PY'
 from pathlib import Path
 import re
 import sys
 
 path = Path(sys.argv[1])
 lines = path.read_text().splitlines()
-updated = []
+out = []
 in_session = False
-session_found = False
+session_seen = False
 desktop_written = False
+
 for line in lines:
-    if line.strip() == "[session]":
+    stripped = line.strip()
+    if stripped == "[session]":
         if in_session and not desktop_written:
-            updated.append('desktop = "plasma-bigscreen-wayland.desktop"')
+            out.append('desktop = "plasma.desktop"')
             desktop_written = True
         in_session = True
-        session_found = True
+        session_seen = True
         desktop_written = False
-        updated.append(line)
+        out.append(line)
         continue
-    if line.lstrip().startswith("[") and line.rstrip().endswith("]"):
+    if stripped.startswith("[") and stripped.endswith("]"):
         if in_session and not desktop_written:
-            updated.append('desktop = "plasma-bigscreen-wayland.desktop"')
+            out.append('desktop = "plasma.desktop"')
             desktop_written = True
         in_session = False
     if in_session and re.match(r"^\s*desktop\s*=", line):
         if not desktop_written:
-            updated.append('desktop = "plasma-bigscreen-wayland.desktop"')
+            out.append('desktop = "plasma.desktop"')
             desktop_written = True
         continue
-    updated.append(line)
+    out.append(line)
 
 if in_session and not desktop_written:
-    updated.append('desktop = "plasma-bigscreen-wayland.desktop"')
-if not session_found:
-    updated.extend(["", "[session]", 'desktop = "plasma-bigscreen-wayland.desktop"'])
+    out.append('desktop = "plasma.desktop"')
+if not session_seen:
+    out.extend(["", "[session]", 'desktop = "plasma.desktop"'])
 
-path.write_text("\n".join(updated) + "\n")
+path.write_text("\n".join(out) + "\n")
 PY
 
-# Bigscreen has a launcher but no traditional desktop. Install the action in
-# the application menu and seed it onto new users' desktops as well.
-install -d /usr/share/applications /etc/skel/Desktop
-cat > /usr/share/applications/lyd-switch-to-gamescope.desktop <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Switch to Gamescope
-Comment=Return to Steam Gaming Mode
-Exec=/usr/bin/return-to-gamemode
-Icon=steam
-Terminal=false
-Categories=System;
-DESKTOP
-install -m 0755 /usr/share/applications/lyd-switch-to-gamescope.desktop /etc/skel/Desktop/lyd-switch-to-gamescope.desktop
+enable_if_present sddm.service
+enable_if_present tailscaled.service
+enable_if_present bluetooth.service
+enable_if_present fwupd.service
+enable_if_present lyd-systemd-daemon-reload.service
+enable_if_present lyd-steamdeck-autologin.service
 
-# Set Waterfox as the browser for new users and as the system fallback.
-mkdir -p /etc/skel/.config
-cat > /usr/share/applications/mimeapps.list <<'MIMEAPPS'
-[Default Applications]
-text/html=net.waterfox.waterfox.desktop
-application/xhtml+xml=net.waterfox.waterfox.desktop
-x-scheme-handler/http=net.waterfox.waterfox.desktop
-x-scheme-handler/https=net.waterfox.waterfox.desktop
-MIMEAPPS
-install -m 0644 /usr/share/applications/mimeapps.list /etc/skel/.config/mimeapps.list
+# Steam Decks use Valve's native input stack.
+systemctl mask powerstation.service inputplumber.service || true
+enable_if_present jupiter-fan-control.service
+enable_if_present vpower.service
+enable_if_present jupiter-biosupdate.service
+enable_if_present jupiter-controller-update.service
 
-# Match the server and HTPC images by reloading unit files at every boot.
-systemctl enable lyd-systemd-daemon-reload.service
+enable_global_if_present steamos-manager.service
+enable_global_if_present steamos-manager-session-cleanup.service
+enable_global_if_present steamos-manager-configure-cecd.service
+enable_global_if_present steamos-powerbuttond.service
 
-# Configure Plasma's Wayland virtual keyboard for Bigscreen touch input. These
-# same settings are used by Bazzite's restore-virtual-keyboard command.
-install -d /etc/xdg /etc/skel/.config
-for config in /etc/xdg/kwinrc /etc/skel/.config/kwinrc; do
-    kwriteconfig6 --file "$config" --group Wayland --key InputMethod /usr/share/applications/org.kde.plasma.keyboard.desktop
-    kwriteconfig6 --file "$config" --group Wayland --key VirtualKeyboardEnabled --type bool true
-done
+install -d /usr/share/lyd
+cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
+Lyd Atomic Steam Deck
+Base image: lyd-atomic-minimal (Fedora Kinoite 45)
+Boot session: Steam Gaming Mode (Gamescope)
+Desktop session: KDE Plasma (selected through SteamOS Manager)
+Deck hardware: Valve fan, power-button, audio, controller and firmware support
+Additional features: Decky Loader setup helper, Tailscale, Bluetooth and fwupd
+Management: lydmanage, lydsetup, lydm, lydhelp and lyd-decky
+EOF

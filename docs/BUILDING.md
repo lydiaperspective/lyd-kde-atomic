@@ -2,7 +2,7 @@
 
 ## Image architecture
 
-The project uses one shared KDE workstation base and reusable BlueBuild module fragments. OCI images have one parent image, so the feature sets are composed into the final recipes during the build rather than attempting to merge several unrelated OCI images.
+The project has two independent foundations: `lyd-atomic-base` for the workstation editions and `lyd-atomic-minimal` for the Steam Deck. Both use reusable BlueBuild module fragments. OCI images have one parent image, so the feature sets are composed into the final recipes during the build rather than attempting to merge several unrelated OCI images.
 
 Reusable definitions:
 
@@ -12,6 +12,15 @@ Reusable definitions:
 - `recipes/feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud and Gamescope.
 - `recipes/feature-gaming.yml` — Protontricks, ProtonPlus, Lutris and Heroic.
 - `recipes/feature-mystic.yml` — Mystical KDE theme and boot artwork.
+
+## Minimal KDE foundation
+
+```bash
+bluebuild generate recipes/lyd-atomic-minimal.yml -o Containerfile
+bluebuild build recipes/lyd-atomic-minimal.yml
+```
+
+Published as `ghcr.io/lydiaperspective/lyd-atomic-minimal:latest`.
 
 ## Build component images
 
@@ -65,7 +74,7 @@ The standard workstation is derived from `lyd-atomic-base` and adds virtualizati
 
 ### Steam Deck
 
-The Steam Deck image uses Bazzite Deck as its base for Steam Gaming Mode and Deck handheld support. Choosing **Exit to Desktop** opens Plasma Bigscreen; its **Switch to Gamescope** launcher shortcut returns to Gaming Mode. The image also includes the Lyd management tools and Mystical KDE theme. The published image is `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest`.
+The Steam Deck image is built on `lyd-atomic-minimal`, not Bazzite. It installs Steam and the Gamescope Steam session, then adds Valve-specific support packages for the Deck controller, power button, fan, audio, firmware and SD-card hardware. It boots automatically into Gamescope Gaming Mode. Choosing **Switch to Desktop** in Steam opens regular KDE Plasma; SteamOS Manager is configured to return to Gaming Mode. Decky Loader is supported through `lyd-decky install` (run as the regular user, never with sudo). Tailscale is installed and enabled but still requires authentication. Bluetooth and fwupd are enabled. The image uses the Terra repository for Deck integration and Gamescope packages and RPM Fusion for Steam. Test suspend/resume, audio, controls, firmware updates and session switching on the target Deck before relying on it.
 
 ```bash
 bluebuild generate recipes/lyd-atomic-steamdeck.yml -o Containerfile
@@ -83,7 +92,7 @@ Published as `ghcr.io/lydiaperspective/lyd-atomic-server:latest`.
 
 ## GitHub Actions
 
-The regular build workflow builds four independent component images first: shared workstation base, NVIDIA 580 base, NVIDIA open base and server. Once those are published, it builds the final workstation, NVIDIA gaming and Steam Deck images. Pull requests validate the independent component recipes; final images are built on pushes because their custom parent images must already exist in GHCR.
+The regular build workflow builds the shared workstation and minimal KDE bases, then the NVIDIA 580, NVIDIA open and server component images. It builds the final workstation, NVIDIA gaming and Steam Deck images after their parent images are available. Pull requests validate the independent component recipes; final images are built on pushes because their custom parent images must already exist in GHCR.
 
 **Build all images and latest ISO** builds the complete set and then creates an ISO for the selected final edition. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts one already-published final image to a single-edition ISO.
 
@@ -95,7 +104,7 @@ The installer offers:
 - **NVIDIA Gaming Workstation** — proprietary NVIDIA 580, Steam, GameMode, MangoHud, Gamescope, Protontricks, ProtonPlus, Lutris, Heroic, virtualization, development tools and Mystical theme.
 - **Server** — headless Fedora bootc server with Podman, Cockpit, SSH, firewalld and KVM/libvirt.
 - **HTPC (Plasma Bigscreen)** — living-room interface with controller navigation and media apps.
-- **Steam Deck** — Bazzite Deck based handheld image with Steam Gaming Mode (Gamescope), Plasma Bigscreen desktop mode and Deck hardware support.
+- **Steam Deck** — Lyd minimal KDE based handheld image with automatic Steam Gaming Mode (Gamescope), KDE Plasma desktop mode, Valve hardware support, Bluetooth, Tailscale and firmware updates.
 
 The selected image is downloaded from GHCR during installation; the operating-system images are not embedded in the ISO. An internet connection is required. Test the ISO in a UEFI virtual machine before physical installation and verify edition selection, storage layout, user creation, login, updates and rollback.
 

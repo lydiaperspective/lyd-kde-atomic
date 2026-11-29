@@ -1,50 +1,76 @@
 ---
 name: lyd-atomic-steamdeck
-description: Steam Deck LCD image with Gamescope, Plasma Bigscreen desktop mode, Tailscale, Waterfox as the default browser, Lyd tools and the Mystical theme.
-base-image: ghcr.io/ublue-os/bazzite-deck
-image-version: stable
+description: Lyd Steam Deck edition with automatic Steam Gaming Mode, KDE Plasma desktop mode, Deck hardware and firmware support, Bluetooth, Tailscale and Decky setup helper.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-minimal
+image-version: "latest"
 modules:
-  - type: dnf
-    install:
-      packages:
-        - plasma-bigscreen
-        - plasma-bigscreen-wayland
-        - plasma-keyboard
-        - git
-        - librsvg2-tools
-        - xcursorgen
-        - firewalld
-        - samba
-        - nfs-utils
-        - tailscale
-  - type: default-flatpaks
-    configurations:
-      - scope: system
-        notify: true
-        repo:
-          name: flathub
-          title: Flathub
-          url: https://flathub.org/repo/flathub.flatpakrepo
-        install:
-          - net.waterfox.waterfox
   - type: files
     files:
       - source: steamdeck
         destination: /
-      - source: system/usr/lib/systemd/system/lyd-systemd-daemon-reload.service
-        destination: /usr/lib/systemd/system/lyd-systemd-daemon-reload.service
-      - source: system/usr/bin/lydhelp
-        destination: /usr/bin/lydhelp
-      - source: system/usr/bin/lydmanage
-        destination: /usr/bin/lydmanage
-      - source: system/usr/bin/lydm
-        destination: /usr/bin/lydm
-      - source: system/usr/bin/lydsetup
-        destination: /usr/bin/lydsetup
-      - source: system/usr/bin/lydev
-        destination: /usr/bin/lydev
+      - source: system/etc/modules-load.d/lyd-steam-input.conf
+        destination: /etc/modules-load.d/lyd-steam-input.conf
+      - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
+        destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
+  - type: dnf
+    repos:
+      nonfree: rpmfusion
+    install:
+      packages:
+        - steam
+        - steam-devices
+        - fdk-aac-free
+        - fdk-aac-free.i686
+        - gamemode
+        - terra-gamescope
+        - terra-gamescope-libs
+        - terra-gamescope-libs.i686
+        - terra-mangohud
+        - terra-mangohud.i686
+        - gamescope-session-ogui-steam
+        - steamos-manager-powerstation
+        - jupiter-fan-control
+        - jupiter-hw-support-btrfs
+        - galileo-mura
+        - steamdeck-dsp
+        - powerbuttond
+        - inputplumber
+        - hid-replay
+        - vpower
+        - steam-notif-daemon
+        - sdgyrodsu
+        - plasma-applet-tdp-control
+        - qt6-qtvirtualkeyboard
+        - bluez
+        - bluez-tools
+        - fwupd
+        - fwupd-plugin-uefi-capsule-data
+        - fwupd-plugin-modem-manager
+        - tailscale
+        - NetworkManager-wifi
+        - wireless-regdb
+        - linux-firmware
+        - socat
+        - zstd
+        - zenity
+        - newt
+        - acpica-tools
+        - acpid
+        - python-vdf
+        - python-crcmod
+        - vulkan-tools
+        - mesa-dri-drivers.i686
+        - mesa-vulkan-drivers.i686
+        - vulkan-loader.i686
   - type: script
     scripts:
       - configure-steamdeck.sh
-      - install-lyd-tools.sh
-      - install-mystical-theme.sh
+  - type: systemd
+    system:
+      enabled:
+        - sddm.service
+        - tailscaled.service
+        - bluetooth.service
+        - fwupd.service
+        - lyd-systemd-daemon-reload.service
+        - lyd-steamdeck-autologin.service

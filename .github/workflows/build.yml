@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build-base:
-    name: Build shared workstation base
+    name: Build shared workstation and minimal KDE bases
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.image-version.outputs.version }}
@@ -44,6 +44,20 @@ jobs:
         uses: blue-build/github-action@v1
         with:
           recipe: lyd-atomic-base.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+      - name: Build and publish lyd-atomic-minimal
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-minimal.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
           registry_token: ${{ secrets.GITHUB_TOKEN }}
