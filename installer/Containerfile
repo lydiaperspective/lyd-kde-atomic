@@ -3,6 +3,7 @@ FROM quay.io/fedora/fedora-bootc:45
 RUN dnf5 install -y \
     anaconda \
     anaconda-tui \
+    anaconda-live \
     anaconda-install-img-deps \
     anaconda-dracut \
     anaconda-widgets \
@@ -34,15 +35,39 @@ RUN dnf5 install -y \
     squashfs-tools \
     jq \
     dconf \
+    plasma-desktop \
+    plasma-workspace \
+    plasma-systemsettings \
+    plasma-nm \
+    kwin \
+    sddm \
+    sddm-breeze \
+    dolphin \
+    konsole \
+    kate \
+    ark \
+    breeze-icon-theme \
+    xdg-desktop-portal \
+    xdg-desktop-portal-kde \
+    sudo \
     && dnf5 clean all
 
-# Keep the live GNOME/Anaconda UI usable on compact high-DPI displays such as
-# the Steam Deck (1280x800). A 1x UI scale alone does not reduce GTK text size.
-RUN install -d /etc/dconf/profile /etc/dconf/db/local.d /etc/environment.d && \
-    printf 'user-db:user\nsystem-db:local\n' > /etc/dconf/profile/user && \
-    printf '[org/gnome/desktop/interface]\nscaling-factor=uint32 1\ntext-scaling-factor=0.85\n' > /etc/dconf/db/local.d/00-installer-display && \
-    printf 'GDK_SCALE=1\nGDK_DPI_SCALE=0.85\n' > /etc/environment.d/90-lyd-installer-display.conf && \
-    dconf update
+# Configure a small KDE Plasma live desktop. The installer itself remains
+# Anaconda and is launched from the desktop after the user adjusts display
+# resolution or scaling if necessary.
+RUN useradd --create-home --shell /bin/bash liveuser && \
+    usermod -aG wheel liveuser && \
+    printf '%%wheel ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-liveuser && \
+    chmod 0440 /etc/sudoers.d/90-liveuser && \
+    install -d /etc/sddm.conf.d /usr/share/applications && \
+    printf '[Autologin]\nUser=liveuser\nSession=plasmax11.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
+    ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
+    systemctl enable sddm.service && \
+    printf '[Desktop Entry]\nType=Application\nName=Install Lyd Atomic\nComment=Choose and install a Lyd Atomic edition\nExec=liveinst\nIcon=system-software-install\nTerminal=false\nCategories=System;\n' > /usr/share/applications/lyd-atomic-installer.desktop && \
+    mkdir -p /home/liveuser/Desktop && \
+    cp /usr/share/applications/lyd-atomic-installer.desktop /home/liveuser/Desktop/ && \
+    chown -R liveuser:liveuser /home/liveuser/Desktop && \
+    chmod +x /home/liveuser/Desktop/lyd-atomic-installer.desktop
 
 # Ensure wireless networking is available in the live installer environment.
 # Anaconda boots anaconda.target rather than multi-user.target, so explicitly
