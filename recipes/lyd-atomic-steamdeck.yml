@@ -11,10 +11,6 @@ modules:
     files:
       - source: steamdeck
         destination: /
-      - source: system/etc/modules-load.d/lyd-steam-input.conf
-        destination: /etc/modules-load.d/lyd-steam-input.conf
-      - source: system/etc/udev/rules.d/61-lyd-steam-uinput.rules
-        destination: /etc/udev/rules.d/61-lyd-steam-uinput.rules
   # Keep Lyd additions deliberately small. Do not reinstall or replace the
   # Deck hardware stack already maintained by Bazzite.
   - type: dnf
@@ -24,7 +20,3 @@ modules:
   - type: script
     scripts:
       - configure-steamdeck.sh
-  - type: systemd
-    system:
-      enabled:
-        - lyd-systemd-daemon-reload.service
