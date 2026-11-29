@@ -62,6 +62,7 @@ modules:
         - steam-notif-daemon
         - plasma-applet-tdp-control
         - qt6-qtvirtualkeyboard
+        - xorg-x11-server-Xvfb
         - bluez
         - bluez-tools
         - fwupd
