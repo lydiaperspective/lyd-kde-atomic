@@ -7,6 +7,10 @@ on:
     paths:
       - ".github/workflows/build-steamdeck.yml"
       - "recipes/lyd-atomic-steamdeck.yml"
+      - "recipes/lyd-atomic-minimal.yml"
+      - "files/system/**"
+      - "files/scripts/configure-minimal.sh"
+      - "files/scripts/install-lyd-tools.sh"
       - "recipes/lyd-atomic-steamdeck-packages.yml"
       - "files/steamdeck/**"
       - "files/scripts/configure-steamdeck.sh"
@@ -24,7 +28,7 @@ permissions:
 
 jobs:
   build-steamdeck:
-    name: Build Steam Deck package layer and final image
+    name: Build KDE Minimal base, Steam Deck package layer and final image
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -40,6 +44,19 @@ jobs:
           echo "version=$current" >> "$GITHUB_OUTPUT"
           mkdir -p files/system/etc
           printf '%s\n' "$current" > files/system/etc/lyd-atomic-version
+      - name: Build and publish KDE Minimal base image
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-minimal.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
       - name: Build and publish Steam Deck packages image
         uses: blue-build/github-action@v1
         with:
