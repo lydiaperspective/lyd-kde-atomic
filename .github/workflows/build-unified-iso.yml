@@ -15,8 +15,6 @@ concurrency:
 permissions:
   contents: write
   packages: read
-  id-token: write
-  attestations: write
 
 jobs:
   iso:
@@ -128,19 +126,20 @@ jobs:
         uses: ublue-os/titanoboa@5c457c3d0518bd17e754be0fd98a60d29d26abb4
         with:
           image-ref: localhost/lyd-atomic-unified-installer:latest
-          iso-dest: lyd-atomic-unified-installer-amd64.iso
+          iso-dest: lyd-atomic.iso
 
       - name: Prepare ISO and checksum
         run: |
           set -Eeuo pipefail
           mkdir -p output
-          mv "${{ steps.build-iso.outputs.iso-dest }}" output/lyd-atomic-unified-installer-amd64.iso
+          mv "${{ steps.build-iso.outputs.iso-dest }}" output/lyd-atomic.iso
           test -s output/lyd-atomic-unified-installer-amd64.iso
           (cd output && sha256sum *.iso > SHA256SUMS)
 
+
       - name: Publish unified installer ISO
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_SHA: ${{ github.sha }}
         run: |
