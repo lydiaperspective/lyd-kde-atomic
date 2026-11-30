@@ -22,6 +22,11 @@ modules:
         - htop
         - fastfetch
         - librsvg2-tools
+        - grub2-tools
+        - grub2-tools-extra
+        - plymouth
+        - plymouth-plugin-script
+        - plymouth-scripts
         - xcursorgen
         - aurorae
         - breeze-icon-theme
