@@ -99,7 +99,7 @@ jobs:
     secrets: inherit
 
   nvidia-proprietary:
-    needs: [prepare, lyd-additions]
+    needs: prepare
     uses: ./.github/workflows/build-recipe.yml
     with:
       recipe: lyd-atomic-nvidia-feature.yml
@@ -108,7 +108,7 @@ jobs:
     secrets: inherit
 
   nvidia-open:
-    needs: [prepare, lyd-additions]
+    needs: prepare
     uses: ./.github/workflows/build-recipe.yml
     with:
       recipe: lyd-atomic-nvidia-open-feature.yml
