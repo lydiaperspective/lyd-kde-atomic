@@ -1,0 +1,7 @@
+---
+name: lyd-atomic-additions
+description: Shared Lyd workstation management commands, update integration and system configuration.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-general
+image-version: "latest"
+modules:
+  - from-file: lyd-additions.yml

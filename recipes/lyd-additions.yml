@@ -1,0 +1,16 @@
+---
+# Shared workstation Lyd integration layer.
+modules:
+  - type: files
+    files:
+      - source: system
+        destination: /
+  - type: script
+    scripts:
+      - install-lyd-tools.sh
+      - configure-workstation-intel.sh
+      - enable-bib-repositories.sh
+  - type: systemd
+    system:
+      enabled:
+        - lyd-systemd-daemon-reload.service

@@ -13,116 +13,26 @@ permissions:
   id-token: write
 
 jobs:
-  build-base:
-    name: Build shared Lyd workstation base
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Build and publish lyd-atomic-base
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-base.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-  build-components:
-    name: Build ${{ matrix.flavour }} image
-    needs: build-base
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavour: nvidia
-            recipe: lyd-atomic-nvidia.yml
-          - flavour: nvidia-open
-            recipe: lyd-atomic-nvidia-open.yml
-          - flavour: server
-            recipe: lyd-server.yml
-          - flavour: htpc
-            recipe: lyd-atomic-htpc.yml
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Build and publish ${{ matrix.flavour }}
-        uses: blue-build/github-action@v1
-        with:
-          recipe: ${{ matrix.recipe }}
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-  build-final:
-    name: Build final ${{ matrix.flavour }} image
-    needs: [build-base, build-components]
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavour: workstation
-            recipe: lyd-atomic-workstation.yml
-          - flavour: nvidia-gaming
-            recipe: lyd-atomic-nvidia-gaming.yml
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Build and publish ${{ matrix.flavour }}
-        uses: blue-build/github-action@v1
-        with:
-          recipe: ${{ matrix.recipe }}
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+  build-images:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
 
   iso:
-    name: Build and release KDE live installer ISO
-    needs: build-final
+    needs: build-images
     runs-on: ubuntu-24.04
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Install Podman
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y podman
-
+        run: sudo apt-get update && sudo apt-get install -y podman
       - name: Login to GHCR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
-
       - name: Pull published KDE Minimal live base
         run: sudo podman pull ghcr.io/lydiaperspective/lyd-atomic-minimal:latest
-
       - name: Build installer layer and KDE live ISO
         run: bash installer/build-live-iso.sh output
-
-      - name: Publish live ISO to GitHub Releases
+      - name: Publish live ISO
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -132,9 +42,7 @@ jobs:
           set -Eeuo pipefail
           sudo chown -R "$(id -u):$(id -g)" output
           bash files/scripts/publish-iso-release.sh unified latest output
-
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: lyd-kde-live-iso
           path: output/

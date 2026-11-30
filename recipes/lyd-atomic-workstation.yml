@@ -1,9 +1,5 @@
 ---
 name: lyd-atomic-workstation
-description: Complete KDE workstation based on the Lyd Fedora Kinoite base with virtualization, development tools and the Mystical theme.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-base
+description: Final Fedora Kinoite Lyd KDE workstation with general and Lyd additions.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-mystic
 image-version: "latest"
-modules:
-  - from-file: feature-virtualization.yml
-  - from-file: feature-development.yml
-  - from-file: feature-mystic.yml

@@ -6,11 +6,9 @@ on:
     paths-ignore: ["**.md", "docs/**", "VERSION", "installer/**"]
   pull_request:
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - "installer/**"
+    paths-ignore: ["**.md", "docs/**", "installer/**"]
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: build-${{ github.ref }}
@@ -22,42 +20,26 @@ permissions:
   id-token: write
 
 jobs:
-  prepare-version:
-    name: Prepare image version
+  prepare:
     runs-on: ubuntu-24.04
     outputs:
-      version: ${{ steps.image-version.outputs.version }}
+      version: ${{ steps.version.outputs.value }}
     steps:
       - uses: actions/checkout@v4
-      - name: Calculate next image version
-        id: image-version
-        shell: bash
+      - id: version
         run: |
           current="$(tr -d '[:space:]' < VERSION)"
-          if [[ ! "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
-            echo "VERSION must contain a semantic version (MAJOR.MINOR.PATCH)." >&2
-            exit 1
-          fi
           IFS=. read -r major minor patch <<< "$current"
-          next="$major.$minor.$((patch + 1))"
-          echo "version=$next" >> "$GITHUB_OUTPUT"
-          echo "Building Lyd Atomic v$next"
+          echo "value=$major.$minor.$((patch + 1))" >> "$GITHUB_OUTPUT"
 
-  build-base:
-    name: Build shared Lyd workstation base
-    needs: [prepare-version]
+  workstation-base:
+    needs: prepare
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Set image version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
-        run: |
-          mkdir -p files/system/etc
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
-      - name: Build and publish lyd-atomic-base
-        uses: blue-build/github-action@v1
-        with:
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with: &build
           recipe: lyd-atomic-base.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
@@ -70,95 +52,122 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
-  build-components:
-    name: Build ${{ matrix.flavour }} image
-    needs: [prepare-version, build-base]
+  general-additions:
+    needs: [prepare, workstation-base]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: lyd-atomic-general.yml
+
+  lyd-additions:
+    needs: [prepare, general-additions]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: lyd-atomic-additions.yml
+
+  mystic-theme:
+    needs: [prepare, lyd-additions]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: lyd-atomic-mystic.yml
+
+  server-base:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: server-base.yml
+
+  server-additions:
+    needs: [prepare, server-base]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: server-additions.yml
+
+  htpc-additions:
+    needs: [prepare, lyd-additions]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: htpc-additions.yml
+
+  nvidia-features:
+    needs: prepare
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - flavour: nvidia
-            recipe: lyd-atomic-nvidia.yml
-          - flavour: nvidia-open
-            recipe: lyd-atomic-nvidia-open.yml
-          - flavour: server
-            recipe: lyd-server.yml
-          - flavour: htpc
-            recipe: lyd-atomic-htpc.yml
+        recipe: [lyd-atomic-nvidia-feature.yml, lyd-atomic-nvidia-open-feature.yml]
     steps:
       - uses: actions/checkout@v4
-      - name: Set image version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
-        run: |
-          mkdir -p files/system/etc
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
-      - name: Build and publish ${{ matrix.flavour }}
-        uses: blue-build/github-action@v1
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
         with:
-          recipe: ${{ matrix.recipe }}
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          <<: *build
+          recipe: "${{ matrix.recipe }}"
 
-  build-final:
-    name: Build final ${{ matrix.flavour }} image
-    needs: [prepare-version, build-base, build-components]
-    if: github.event_name != 'pull_request'
+  gaming-packages:
+    needs: [prepare, nvidia-features]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
+        with:
+          <<: *build
+          recipe: lyd-atomic-gaming-packages.yml
+
+  final-images:
+    needs: [prepare, mystic-theme, server-additions, htpc-additions, nvidia-features, gaming-packages]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - flavour: workstation
-            recipe: lyd-atomic-workstation.yml
-          - flavour: nvidia-gaming
-            recipe: lyd-atomic-nvidia-gaming.yml
+        recipe: [lyd-atomic-workstation.yml, lyd-atomic-nvidia.yml, lyd-atomic-nvidia-open.yml, lyd-atomic-nvidia-gaming.yml, lyd-server.yml, lyd-atomic-htpc.yml]
     steps:
       - uses: actions/checkout@v4
-      - name: Set image version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
-        run: |
-          mkdir -p files/system/etc
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
-      - name: Build and publish ${{ matrix.flavour }}
-        uses: blue-build/github-action@v1
+      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
+      - uses: blue-build/github-action@v1
         with:
-          recipe: ${{ matrix.recipe }}
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          <<: *build
+          recipe: "${{ matrix.recipe }}"
 
-  record-successful-version:
-    name: Record successful image version
-    needs: [prepare-version, build-base, build-components, build-final]
+  record-version:
+    needs: [prepare, workstation-base, general-additions, lyd-additions, mystic-theme, server-base, server-additions, htpc-additions, nvidia-features, gaming-packages, final-images]
     if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Commit successful version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
-        run: |
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > VERSION
+          echo "${{ needs.prepare.outputs.version }}" > VERSION
           git add VERSION
-          git commit -m "chore: record successful Lyd Atomic v$LYD_ATOMIC_VERSION build"
+          git commit -m "chore: record successful Lyd Atomic build"
           git push

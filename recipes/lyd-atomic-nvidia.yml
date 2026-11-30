@@ -1,23 +1,7 @@
 ---
 name: lyd-atomic-nvidia
-description: Shared KDE workstation base with the proprietary NVIDIA 580 driver.
-base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia
-image-version: "45"
+description: Final proprietary NVIDIA Lyd KDE workstation with the Mystical theme.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia-feature
+image-version: "latest"
 modules:
-  - from-file: workstation-base.yml
-  - type: script
-    scripts:
-      - install-lyd-tools.sh
-      - configure-workstation.sh
-      - enable-bib-repositories.sh
-  - type: dnf
-    repos:
-      copr:
-        - ilyaz/LACT
-    install:
-      packages:
-        - lact
-  - type: systemd
-    system:
-      disabled:
-        - lactd.service
+  - from-file: feature-mystic.yml

@@ -1,0 +1,23 @@
+---
+name: lyd-atomic-nvidia-open-feature
+description: Fedora Kinoite open NVIDIA kernel module foundation with shared Lyd workstation features.
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open
+image-version: "45"
+modules:
+  - from-file: workstation-base.yml
+  - from-file: general-additions.yml
+  - from-file: lyd-additions.yml
+  - type: script
+    scripts:
+      - configure-workstation-nvidia-open.sh
+  - type: dnf
+    repos:
+      copr:
+        - ilyaz/LACT
+    install:
+      packages:
+        - lact
+  - type: systemd
+    system:
+      disabled:
+        - lactd.service

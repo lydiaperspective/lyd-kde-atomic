@@ -1,15 +1,7 @@
 ---
 name: lyd-atomic-nvidia-gaming
-description: NVIDIA 580 KDE gaming workstation with Sunshine, virtualization, development tools, Steam and the Mystical theme.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia
+description: Final proprietary NVIDIA gaming workstation with Steam, gaming launchers and the Mystical theme.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-gaming-packages
 image-version: "latest"
 modules:
-  - from-file: feature-virtualization.yml
-  - from-file: feature-development.yml
-  - from-file: feature-steam.yml
-  - from-file: feature-gaming.yml
-  - type: dnf
-    install:
-      packages:
-        - plasma-bigscreen
   - from-file: feature-mystic.yml

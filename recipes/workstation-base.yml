@@ -1,5 +1,5 @@
 ---
-# Shared KDE workstation layer used by all KDE desktop driver images.
+# Fedora Kinoite desktop foundation. Keep Lyd tools and optional features out.
 modules:
   - type: dnf
     repos:
@@ -20,7 +20,6 @@ modules:
         - sddm-breeze
         - flatpak
         - git
-        - distrobox
         - gh
         - android-tools
         - curl
@@ -59,18 +58,10 @@ modules:
         - firewalld
         - samba
         - nfs-utils
-        - tailscale
-        - solaar
-        - liquidctl
-        - lm_sensors
     remove:
       packages:
         - firefox
         - firefox-langpacks
-  - type: script
-    scripts:
-      - configure-discover-flatpak-only.sh
-      - patch-distrobox-ro-rslave.sh
   - type: default-flatpaks
     configurations:
       - scope: system
@@ -86,15 +77,8 @@ modules:
           - org.kde.haruna
           - org.kde.gwenview
           - com.vixalien.sticky
-  - type: files
-    files:
-      - source: system
-        destination: /
   - type: systemd
     system:
       enabled:
         - cups.service
         - avahi-daemon.service
-        - lyd-systemd-daemon-reload.service
-      disabled:
-        - tailscaled.service
