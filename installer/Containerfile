@@ -29,6 +29,7 @@ RUN dnf5 install -y \
     git \
     default-fonts-core-sans \
     default-fonts-other-sans \
+    xcursorgen \
     google-noto-sans-cjk-fonts \
     sudo \
     && dnf5 clean all
