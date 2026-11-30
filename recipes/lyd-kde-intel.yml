@@ -7,8 +7,6 @@ modules:
   - type: dnf
     repos:
       nonfree: rpmfusion
-      copr:
-        - codifryed/CoolerControl
     install:
       packages:
         - dolphin
@@ -72,8 +70,6 @@ modules:
         - solaar
         - distrobox
         - podman
-        - coolercontrol
-        - coolercontrold
         - liquidctl
     remove:
       packages:
