@@ -143,11 +143,29 @@ jobs:
       push: true
     secrets: inherit
 
+  htpc-base:
+    needs: prepare
+    uses: ./.github/workflows/build-recipe.yml
+    with:
+      recipe: htpc-base.yml
+      version: ${{ needs.prepare.outputs.version }}
+      push: true
+    secrets: inherit
+
   htpc-additions:
-    needs: [prepare, lyd-additions]
+    needs: [prepare, htpc-base]
     uses: ./.github/workflows/build-recipe.yml
     with:
       recipe: htpc-additions.yml
+      version: ${{ needs.prepare.outputs.version }}
+      push: true
+    secrets: inherit
+
+  htpc-lyd-additions:
+    needs: [prepare, htpc-additions]
+    uses: ./.github/workflows/build-recipe.yml
+    with:
+      recipe: htpc-lyd-additions.yml
       version: ${{ needs.prepare.outputs.version }}
       push: true
     secrets: inherit
@@ -198,7 +216,7 @@ jobs:
     secrets: inherit
 
   final-htpc:
-    needs: [prepare, htpc-additions]
+    needs: [prepare, htpc-lyd-additions]
     uses: ./.github/workflows/build-recipe.yml
     with:
       recipe: lyd-atomic-htpc.yml
