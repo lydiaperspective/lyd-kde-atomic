@@ -1,7 +1,8 @@
 ---
-# Bazzite already provides Steam and steam-devices. Keep only Lyd's
-# Steam-related configuration here; do not install another Steam package.
 modules:
+  - type: script
+    scripts:
+      - install-steam.sh
   - type: files
     files:
       - source: steam

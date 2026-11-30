@@ -1,0 +1,37 @@
+---
+name: lyd-atomic-htpc-additions
+description: Plasma Bigscreen, living-room media playback, controller and hardware support.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-htpc-base
+image-version: "latest"
+modules:
+  - type: dnf
+    repos:
+      nonfree: rpmfusion
+    install:
+      packages:
+        - plasma-bigscreen
+        - plasma-bigscreen-wayland
+        - bluez-tools
+        - steam-devices
+        - evtest
+        - libva-intel-media-driver
+        - libva-utils
+        - mesa-dri-drivers
+        - ffmpeg-free
+        - python3-aiohttp
+        - python3-evdev
+        - qrencode
+  - type: default-flatpaks
+    configurations:
+      - scope: system
+        notify: true
+        repo:
+          name: flathub
+          title: Flathub
+          url: https://flathub.org/repo/flathub.flatpakrepo
+        install:
+          - org.jellyfin.JellyfinDesktop
+          - com.unicornsonlsd.finamp
+          - com.spotify.Client
+          - app.grayjay.Grayjay
+          - org.fcast.Receiver

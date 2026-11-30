@@ -1,24 +1,7 @@
 ---
 name: lyd-atomic-nvidia-open
-description: Lyd KDE workstation based directly on Bazzite with the open NVIDIA kernel module driver and Lyd customizations.
-base-image: ghcr.io/ublue-os/bazzite-nvidia-open
-image-version: "stable"
+description: Final open NVIDIA Lyd KDE workstation.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia-open-feature
+image-version: "latest"
 modules:
-  - from-file: workstation-base.yml
-  - type: script
-    scripts:
-      - install-lyd-tools.sh
-      - configure-workstation-nvidia-open.sh
-      - enable-bib-repositories.sh
-  - type: dnf
-    repos:
-      copr:
-        - ilyaz/LACT
-    install:
-      packages:
-        - lact
-  - type: systemd
-    system:
-      disabled:
-        - lactd.service
   - from-file: feature-mystic.yml

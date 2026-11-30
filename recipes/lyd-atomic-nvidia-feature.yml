@@ -1,0 +1,23 @@
+---
+name: lyd-atomic-nvidia-feature
+description: Fedora Kinoite proprietary NVIDIA 580 driver foundation with the shared Lyd workstation configuration.
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia
+image-version: "latest"
+modules:
+  - from-file: workstation-base.yml
+  - from-file: general-additions.yml
+  - from-file: lyd-additions.yml
+  - type: script
+    scripts:
+      - configure-workstation.sh
+  - type: dnf
+    repos:
+      copr:
+        - ilyaz/LACT
+    install:
+      packages:
+        - lact
+  - type: systemd
+    system:
+      disabled:
+        - lactd.service

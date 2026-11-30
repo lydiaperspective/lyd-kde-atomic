@@ -1,0 +1,7 @@
+---
+name: lyd-atomic-mystic
+description: Mystical theme feature image for the standard Fedora Kinoite workstation.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
+image-version: "latest"
+modules:
+  - from-file: feature-mystic.yml

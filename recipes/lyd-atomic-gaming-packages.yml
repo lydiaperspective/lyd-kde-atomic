@@ -1,0 +1,10 @@
+---
+name: lyd-atomic-gaming-packages
+description: Gaming feature layer with native Steam, GameMode, MangoHud, Gamescope and launchers.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia-feature
+image-version: "latest"
+modules:
+  - type: script
+    scripts:
+      - install-steam.sh
+  - from-file: feature-gaming.yml

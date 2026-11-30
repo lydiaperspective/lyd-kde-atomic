@@ -11,7 +11,7 @@ set -Eeuo pipefail
 install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
-# Standard edition intentionally uses Bazzite's Intel/AMD graphics stack.
+# Standard edition uses the Fedora Kinoite Intel/AMD kernel and graphics stack.
 
 systemctl enable lyd-swapfile.service
 
@@ -23,8 +23,7 @@ text/html=net.waterfox.waterfox.desktop
 application/xhtml+xml=net.waterfox.waterfox.desktop
 EOF
 
-# Bazzite may carry Firefox in its base image. Keep any RPM available for
-# recovery, but hide its launcher so Waterfox is the visible browser choice.
+# Firefox may be present in the Fedora Kinoite base. Waterfox is the visible browser choice.
 install -d /usr/local/share/applications
 for desktop_file in firefox.desktop org.mozilla.firefox.desktop org.mozilla.firefox-rpm.desktop; do
   cat > "/usr/local/share/applications/$desktop_file" <<'DESKTOP'
@@ -70,9 +69,9 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic Workstation
-Bazzite KDE base (Intel/AMD graphics)
+Fedora Kinoite base (Intel/AMD graphics)
 KDE Plasma workstation with Lyd customizations
-Bazzite maintains the kernel and graphics stack.
+The Fedora Atomic base maintains the kernel and graphics stack.
 Waterfox is provided as a Flathub Flatpak and is the default web browser.
 The inherited Firefox launcher is hidden; the package remains available in the base image.
 System image switching and updates are managed with lydmanage; see lydhelp.

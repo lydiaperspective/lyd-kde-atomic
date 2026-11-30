@@ -2,7 +2,7 @@
 # Lyd Atomic system and application management.
 set -Eeuo pipefail
 
-VERSION="1.5.8"
+VERSION="1.5.9"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydmanage as your regular user, not with sudo."; }
@@ -21,7 +21,11 @@ resolve_image() {
   case "$1" in
     workstation|standard)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest" ;;
-    nvidia-gaming|nvidia)
+    nvidia|nvidia-proprietary)
+      printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest" ;;
+    nvidia-open)
+      printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest" ;;
+    nvidia-gaming)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest" ;;
     server)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-server:latest" ;;
@@ -802,8 +806,7 @@ Usage:
   lydmanage updates auto status     Show automatic update timer status
 
 Image aliases:
-  workstation, nvidia-gaming, server, htpc, steamdeck
-  nvidia is a shortcut for nvidia-gaming
+  workstation, nvidia, nvidia-open, nvidia-gaming, server, htpc, steamdeck
 
 Profile and Flatpak list files are written in the current directory by default.
 Flatpak restore installs missing applications from Flathub in the user installation.
@@ -819,7 +822,7 @@ main() {
   case "${1:-}" in
     switch)
       shift
-      [[ $# -eq 0 || "${1:-}" == --help || "${1:-}" == -h ]] && { echo "Usage: lydm switch <image-alias|OCI-image>"; echo "Aliases: workstation, nvidia-gaming, server, htpc, steamdeck (nvidia = nvidia-gaming)"; exit 0; }
+      [[ $# -eq 0 || "${1:-}" == --help || "${1:-}" == -h ]] && { echo "Usage: lydm switch <image-alias|OCI-image>"; echo "Aliases: workstation, nvidia, nvidia-open, nvidia-gaming, server, htpc, steamdeck"; exit 0; }
       switch_image "$@"
       ;;
     update)

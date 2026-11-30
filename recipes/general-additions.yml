@@ -1,0 +1,12 @@
+---
+modules:
+  - from-file: feature-development.yml
+  - from-file: feature-virtualization.yml
+  - type: dnf
+    install:
+      packages:
+        - solaar
+  - type: script
+    scripts:
+      - configure-discover-flatpak-only.sh
+      - patch-distrobox-ro-rslave.sh

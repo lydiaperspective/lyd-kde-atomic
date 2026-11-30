@@ -1,0 +1,60 @@
+---
+name: lyd-atomic-server-base
+description: Headless Fedora bootc server foundation with Cockpit, Podman, SSH, firewalld and KVM.
+base-image: quay.io/fedora/fedora-bootc
+image-version: "45"
+modules:
+  - type: dnf
+    install:
+      packages:
+        - podman
+        - podman-compose
+        - buildah
+        - skopeo
+        - cockpit
+        - cockpit-ws
+        - cockpit-system
+        - cockpit-podman
+        - cockpit-machines
+        - cockpit-storaged
+        - cockpit-networkmanager
+        - cockpit-selinux
+        - cockpit-sosreport
+        - cockpit-files
+        - firewalld
+        - samba
+        - nfs-utils
+        - openssh-server
+        - openssh-clients
+        - qemu-kvm
+        - libvirt
+        - libvirt-daemon-kvm
+        - libvirt-daemon-config-network
+        - virt-install
+        - edk2-ovmf
+        - swtpm
+        - dnsmasq
+        - btrfs-progs
+        - curl
+        - wget
+        - git
+        - jq
+        - rsync
+        - python3
+        - bash-completion
+        - fastfetch
+        - tmux
+        - vim-enhanced
+        - nano
+        - distrobox
+        - lm_sensors
+  - type: script
+    scripts:
+      - configure-server-base.sh
+  - type: systemd
+    system:
+      enabled:
+        - cockpit.socket
+        - firewalld.service
+        - sshd.service
+        - libvirtd.service

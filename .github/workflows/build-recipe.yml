@@ -1,0 +1,49 @@
+name: Build one BlueBuild recipe
+
+on:
+  workflow_call:
+    inputs:
+      recipe:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      push:
+        required: true
+        type: boolean
+      pr_event_number:
+        required: false
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image version metadata
+        env:
+          LYD_ATOMIC_VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p files/system/etc
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+      - name: Build and publish image
+        uses: blue-build/github-action@v1
+        with:
+          recipe: ${{ inputs.recipe }}
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ inputs.pr_event_number }}
+          push: ${{ inputs.push }}
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}

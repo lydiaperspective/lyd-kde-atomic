@@ -1,76 +1,97 @@
 # Lyd Atomic
 
-A modular Fedora bootc / KDE Plasma operating system built with BlueBuild, using upstream Bazzite images as the foundation for desktop and handheld editions.
+A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions, including HTPC, use Fedora Kinoite; Server uses Fedora bootc.
 
-## Published images
+## Image architecture
 
-| Image | Upstream base | Purpose |
+### Base images
+
+| Base image | Foundation | Responsibility |
 |---|---|---|
-| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Bazzite KDE | Intel/AMD workstation with Lyd tools, Waterfox, Flatpaks, virtualization and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Bazzite NVIDIA proprietary | NVIDIA workstation with Lyd customizations and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Bazzite NVIDIA open | NVIDIA open kernel module workstation with Lyd customizations and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with Steam, Sunshine, gaming launchers, virtualization and development tools |
-| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Bazzite Deck | Steam Deck Gaming Mode and Desktop Mode with Lyd tools, theme and integrations |
-| `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Fedora bootc | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
-| `ghcr.io/lydiaperspective/lyd-atomic-htpc:latest` | Fedora bootc | KDE Plasma Bigscreen living-room system |
+| `lyd-atomic-base` | Fedora Kinoite | Core KDE workstation, Waterfox, printing/scanning, system Flatpaks, Git/GitHub CLI and Android tools |
+| `lyd-atomic-server-base` | Fedora bootc | Headless server, firewalld, Cockpit and addons, Podman/Buildah/Skopeo, SSH, Samba/NFS and KVM/libvirt |
 
-The three desktop driver variants are built directly on their matching Bazzite KDE images. Lyd adds the terminal tools, system packages, default Flatpaks, Waterfox browser defaults, printing/scanning support, system integrations and Mystical theme. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds its gaming and virtualization features. The Steam Deck image builds directly on Bazzite Deck.
+### Feature images
 
-The server image remains its own Fedora bootc build and does not inherit Bazzite or KDE components. The HTPC also remains on its existing Fedora bootc foundation.
+| Feature image | Parent | Contents |
+|---|---|---|
+| `lyd-atomic-general` | Workstation Base | Solaar, Distrobox, Podman, virt-manager/QEMU/KVM, Discover Flatpak-only / PackageKit fix and Distrobox mount fix |
+| `lyd-atomic-additions` | General Additions | `lydsetup`, `lydmanage`, `lydhelp`, `lydm`, Lyd system configuration, bootc update integration and systemd daemon reload |
+| `lyd-atomic-mystic` | Lyd Additions | Mystical KDE, SDDM, GRUB and Plymouth theme |
+| `lyd-atomic-nvidia-feature` | BlueBuild Fedora Kinoite NVIDIA (580.x) base | Proprietary NVIDIA driver foundation with the shared workstation, general and Lyd modules |
+| `lyd-atomic-nvidia-open-feature` | BlueBuild Fedora Kinoite NVIDIA Open base | Open kernel module driver foundation with the shared workstation, general and Lyd modules |
+| `lyd-atomic-gaming-packages` | Proprietary NVIDIA Feature | Native Steam, steam-devices, GameMode, MangoHud, Gamescope, Proton tools, Heroic, Lutris and Sunshine |
+| `lyd-atomic-server-additions` | Server Base | Lyd commands, Tailscale, server storage initialization, rootless Podman linger and weekly update management |
+| `lyd-atomic-htpc-additions` | Lyd Additions | Plasma Bigscreen, Wi-Fi/Bluetooth, controller/media support, hardware acceleration, media Flatpaks and HTPC services |
 
-The previous `lyd-atomic-base` and `lyd-atomic-minimal` recipes are legacy foundations and are no longer part of the main desktop build pipeline.
+### Final images
 
-## Modular build layout
+| Final image | Composition |
+|---|---|
+| `lyd-atomic-workstation` | Workstation Base → General Additions → Lyd Additions → Mystical Theme |
+| `lyd-atomic-nvidia` | NVIDIA Proprietary Feature → Mystical Theme |
+| `lyd-atomic-nvidia-open` | NVIDIA Open Feature → Mystical Theme |
+| `lyd-atomic-nvidia-gaming` | NVIDIA Proprietary Feature → Gaming Packages → Mystical Theme |
+| `lyd-atomic-server` | Server Base → Server Lyd Additions |
+| `lyd-atomic-htpc` | Workstation Base → General Additions → Lyd Additions → HTPC Additions |
 
-BlueBuild recipes use reusable files under `recipes/`:
+OCI images have one parent. The NVIDIA driver-specific feature images therefore start from BlueBuild's matching Fedora Kinoite driver bases and recompose the same shared workstation/general/Lyd modules. The standard workstation uses the shared Lyd Kinoite base chain, and HTPC adds its living-room packages to that same chain. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
 
-- `workstation-base.yml` — Lyd's common desktop packages, terminal utilities, Flatpaks, Waterfox, printing/scanning and shared system files.
-- `feature-virtualization.yml` — QEMU/KVM, libvirt, virt-manager and libvirt service.
-- `feature-development.yml` — Distrobox, Podman and Podman Compose.
-- `feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud, Gamescope and the Lyd Gamescope session.
-- `feature-gaming.yml` — ProtonPlus, Lutris and Heroic Flatpaks.
-- `feature-mystic.yml` — pinned Mystical KDE theme and coordinated boot assets.
+## Desktop defaults
 
-These are reusable BlueBuild module fragments, not independently merged OCI images. Each final image has one parent image; its Lyd additions are composed during the build.
-
-## Desktop contents
-
-The shared Lyd desktop layer adds Git, GitHub CLI, Android platform tools, Tailscale, terminal utilities, Distrobox/Podman, Waterfox and the existing system Flatpaks. Waterfox is configured as the default web browser. Tailscale is installed but remains disabled by default.
-
-The Mystical theme is applied to the standard, proprietary NVIDIA and NVIDIA open desktop images. The NVIDIA gaming image inherits the theme from its Lyd NVIDIA parent.
-
-Bazzite brings its own preinstalled applications and gaming components. This refactor intentionally keeps the upstream defaults for now. Unwanted RPM packages and Flatpaks can be explicitly removed in a later cleanup after the desired application set has been tested.
+- Waterfox is the default browser.
+- Breeze Dark icons and cursor remain the baseline; the Mystical theme does not replace them.
+- Printing and scanning support.
+- System Flatpaks: Waterfox, Skanpage, Syncthingy, Haruna, Gwenview and Sticky.
+- Discover is configured for Flatpak-only operation; PackageKit services are masked to avoid the known failed-unit issue.
+- Distrobox bind mount propagation compatibility fix.
+- One-time system Flatpak setup disables both setup timers only after a successful initial setup, preventing reruns after updates.
+- Solaar and Android platform tools.
+- Distrobox and virt-manager are included on workstation editions.
 
 ## Server
 
-The server image is independent of the KDE desktop chain. Its Fedora bootc recipe remains unchanged and includes rootless-container tooling, Cockpit, SSH, firewalld and KVM/libvirt. Cockpit is enabled on TCP 9090; SSH is enabled on TCP 22. Container-published ports are not opened automatically.
+The Server remains headless and bootc-based. Cockpit and its addons are socket-activated; firewalld opens the Cockpit service. Rootless Podman restart support, user lingering and the standard `/var/lydsrv` storage layout are retained. Tailscale is installed but not automatically authenticated or enabled. The Lyd weekly update timer stages bootc updates and reloads systemd; it does not automatically reboot the server.
 
-## Build and installer
+## HTPC
 
-The regular GitHub Actions workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images, plus the Steam Deck image based directly on Bazzite Deck. It then builds the NVIDIA gaming image after its Lyd NVIDIA parent has been published. All images share one version number and the successful version is recorded only after every image build completes.
+HTPC extends the shared Kinoite workstation and Lyd additions, then boots into Plasma Bigscreen with Wi-Fi/Bluetooth/controller support, hardware acceleration and Jellyfin Desktop, Finamp, Grayjay, Spotify and FCast Receiver. The FCast receiver integration and return-to-Bigscreen behavior remain configured by the existing Lyd services. Its weekly Sunday 3 AM maintenance timer performs the existing bootc/Flatpak update workflow and reboot. Tailscale is installed but remains disabled until configured.
 
-The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
+## Installer and live ISO
 
-See [docs/BUILDING.md](docs/BUILDING.md) for build commands and CI details.
+The unified KDE live ISO remains separate from the installable images and continues to use the lightweight KDE Minimal live base. It provides the Anaconda edition selector, user creation, hostname configuration, Wi-Fi support and direct KDE live-session login without Plasma Initial Setup.
+
+The proprietary NVIDIA feature uses BlueBuild's 580.x driver base for older supported GPUs; the NVIDIA Open feature uses the newer open-kernel-module base and is intended for compatible newer GPUs. The open kernel module does not support older Pascal-generation cards such as the GTX 1060.
+
+The edition selector includes:
+- KDE Workstation (Intel/AMD)
+- KDE Workstation (NVIDIA Proprietary)
+- KDE Workstation (NVIDIA Open)
+- NVIDIA Gaming Workstation
+- Server
+- HTPC (Plasma Bigscreen)
+- Steam Deck (existing image retained; automatic builds currently paused)
+
+The installer downloads the selected bootc image from GHCR; it does not embed the operating system images in the ISO. An internet connection is required.
+
+## Build workflow
+
+The GitHub Actions pipeline builds each base and feature layer in dependency order, then builds the six final images. Steam Deck automatic builds remain disabled while its recipe and installer option are retained. The successful version is recorded only after every final image succeeds. Pull requests run YAML, shell and workflow syntax validation; image publishing happens on main pushes and manual full builds.
+
+Use **Build all images and KDE live ISO** to build the image pipeline and then produce the unified installer ISO.
 
 ## Management commands
 
-- `lydmanage switch workstation` — switch to the standard workstation image.
-- `lydmanage switch nvidia-gaming` — switch to the NVIDIA gaming workstation.
-- `lydmanage switch server` — switch to the headless server.
-- `lydmanage switch steamdeck` — switch to the Steam Deck image.
-- `lydmanage switch <newImage>` — switch to any supported bootc OCI image reference.
-- `lydmanage update` — run `bootc update` and stage the latest image.
+- `lydmanage switch workstation|nvidia|nvidia-open|nvidia-gaming|server|htpc`
+- `lydmanage update` — run bootc update and stage the new deployment.
 - `lydmanage status` — show current, staged and rollback deployments.
 - `lydmanage rollback` — stage the previous deployment.
-- `lydmanage flatpak update` and `lydmanage firmware update` — update applications and supported firmware.
-- `lydmanage updates auto enable|disable|status` — manage the weekly update timer.
-- `lydsetup sunshine enable|disable` — start Sunshine now and enable or disable its user service.
-- `lydsetup networkshare enable|disable` — guided Samba or NFS share setup and service control.
+- `lydmanage flatpak update` and `lydmanage firmware update`.
+- `lydmanage updates auto enable|disable|status`.
+- `lydsetup hostname [NAME]`.
+- `lydsetup sunshine enable|disable`.
+- `lydsetup networkshare enable|disable`.
 - `lydm` — short alias for `lydmanage`.
-- `lydhelp` — topic-based Linux and Lyd Atomic command reference.
-- `lydhelp manage` — built-in reference for the management commands.
+- `lydhelp` — command reference.
 
-## Project status
-
-This is an actively developed project. Image builds, installer paths, driver operation, updates, rollback and hardware support must be validated in virtual machines and on physical hardware before relying on the system. Keep independent backups of important data.
+See [docs/BUILDING.md](docs/BUILDING.md) for local builds and CI details.
