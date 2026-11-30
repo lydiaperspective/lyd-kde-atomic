@@ -98,30 +98,9 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
-  build-steamdeck:
-    name: Build Steam Deck image
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Build and publish Steam Deck
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-steamdeck.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
   iso:
     name: Build and release KDE live installer ISO
-    needs: [build-final, build-steamdeck]
+    needs: build-final
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
