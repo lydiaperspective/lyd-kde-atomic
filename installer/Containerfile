@@ -36,6 +36,7 @@ RUN dnf5 install -y \
     sudo \
     && dnf5 clean all
 
+# Fedora 45's anaconda-core package installs profiles under /etc/anaconda/profile.d.
 # Fedora KDE hides Anaconda's account-creation UI because normal Fedora KDE
 # installs create the first user in Plasma Setup on first boot. Our selected
 # Bazzite bootc images do not reliably provide that handoff, so expose the
