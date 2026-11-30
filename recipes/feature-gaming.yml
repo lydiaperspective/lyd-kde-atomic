@@ -9,7 +9,5 @@ modules:
           title: Flathub
           url: https://flathub.org/repo/flathub.flatpakrepo
         install:
-          - com.vysp3r.ProtonPlus
-          - net.lutris.Lutris
           - com.heroicgameslauncher.hgl
           - dev.lizardbyte.app.Sunshine
