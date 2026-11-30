@@ -6,7 +6,8 @@ The workstation editions use Fedora Kinoite foundations. The regular workstation
 
 | Lyd image | Upstream foundation | Purpose |
 |---|---|---|
-| `lyd-atomic-base` | `quay.io/fedora-ostree-desktops/kinoite:45` | Shared KDE desktop foundation |\n| `lyd-atomic-workstation` | `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Intel/AMD desktop |
+| `lyd-atomic-base` | `quay.io/fedora-ostree-desktops/kinoite:45` | Shared KDE desktop foundation |
+| `lyd-atomic-workstation` | `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Intel/AMD desktop |
 | `lyd-atomic-nvidia` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia:45` | Proprietary NVIDIA driver branch |
 | `lyd-atomic-nvidia-open` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open:45` | NVIDIA open kernel module branch |
 | `lyd-atomic-steamdeck` | `ghcr.io/ublue-os/bazzite-deck:stable` | Steam Deck Gaming Mode and Desktop Mode |
@@ -139,7 +140,7 @@ Add `cosign.key` as the Actions secret `COSIGN_PRIVATE_KEY` and `cosign.pub` as 
 
 ## NVIDIA and Secure Boot
 
-The proprietary NVIDIA image uses Bazzite's proprietary driver variant; the NVIDIA open image uses Bazzite's open kernel module variant. Driver compatibility depends on GPU generation. Secure Boot behavior follows the selected upstream image's signing configuration. Test driver loading with `nvidia-smi` after installation.
+The proprietary NVIDIA image uses Fedora Kinoite's proprietary NVIDIA driver base; the NVIDIA open image uses Fedora Kinoite's open kernel module base. Driver compatibility depends on GPU generation. Secure Boot behavior follows the selected upstream image's signing configuration. Test driver loading with `nvidia-smi` after installation.
 
 ## Mystical theme
 

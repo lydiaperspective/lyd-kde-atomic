@@ -6,7 +6,8 @@ A modular Fedora bootc / KDE Plasma operating system built with BlueBuild. Deskt
 
 | Image | Upstream base | Purpose |
 |---|---|---|
-| `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Fedora Kinoite | Shared KDE workstation base with Lyd tools, Waterfox, Flatpaks and printing/scanning |\n| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Lyd Atomic Base | Intel/AMD workstation with virtualization, development tools and Mystical theme |
+| `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Fedora Kinoite | Shared KDE workstation base with Lyd tools, Waterfox, Flatpaks and printing/scanning |
+| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Lyd Atomic Base | Intel/AMD workstation with virtualization, development tools and Mystical theme |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Fedora Kinoite NVIDIA | Proprietary NVIDIA workstation base with Lyd customizations |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Fedora Kinoite NVIDIA Open | NVIDIA open kernel module workstation base with Lyd customizations |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with native Steam, Sunshine, gaming launchers, virtualization and development tools |
@@ -28,7 +29,7 @@ BlueBuild recipes use reusable files under `recipes/`:
 - `feature-virtualization.yml` — QEMU/KVM, libvirt, virt-manager and libvirt service.
 - `feature-development.yml` — Distrobox, Podman and Podman Compose.
 - `feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud, Gamescope and the Lyd Gamescope session.
-- `feature-gaming.yml` — ProtonPlus, Lutris and Heroic Flatpaks.
+- `feature-gaming.yml` — Protontricks, ProtonPlus, Lutris, Heroic and Sunshine Flatpaks.
 - `feature-mystic.yml` — pinned Mystical KDE theme and coordinated boot assets.
 
 These are reusable BlueBuild module fragments, not independently merged OCI images. Each final image has one parent image; its Lyd additions are composed during the build.
