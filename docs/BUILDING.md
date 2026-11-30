@@ -2,109 +2,124 @@
 
 ## Image architecture
 
-The project has two independent foundations: `lyd-atomic-base` for the workstation editions and `lyd-atomic-minimal` for the Steam Deck. Both use reusable BlueBuild module fragments. OCI images have one parent image, so the feature sets are composed into the final recipes during the build rather than attempting to merge several unrelated OCI images.
+The desktop editions now use the official Bazzite KDE images as their foundations. Lyd layers its own tools, packages, Flatpaks, browser defaults and Mystical theme on top:
 
-Reusable definitions:
+| Lyd image | Upstream foundation | Purpose |
+|---|---|---|
+| `lyd-atomic-workstation` | `ghcr.io/ublue-os/bazzite:stable` | Intel/AMD desktop |
+| `lyd-atomic-nvidia` | `ghcr.io/ublue-os/bazzite-nvidia:stable` | Proprietary NVIDIA driver branch |
+| `lyd-atomic-nvidia-open` | `ghcr.io/ublue-os/bazzite-nvidia-open:stable` | NVIDIA open kernel module branch |
+| `lyd-atomic-steamdeck` | `ghcr.io/ublue-os/bazzite-deck:stable` | Steam Deck Gaming Mode and Desktop Mode |
 
-- `recipes/workstation-base.yml` — common KDE workstation packages, Waterfox, SyncThingy and printing/scanning.
+The NVIDIA gaming edition derives from the Lyd NVIDIA image and adds Steam, GameMode, MangoHud, Gamescope, Sunshine, gaming launchers, virtualization and development tools. The Steam Deck has its own dedicated build workflow and stays based directly on Bazzite Deck.
+
+The server is deliberately separate: `recipes/lyd-server.yml` continues to build from `quay.io/fedora/fedora-bootc:45` with its existing packages, configuration and services. The HTPC also remains on its existing Fedora bootc foundation.
+
+## Shared Lyd desktop layer
+
+`recipes/workstation-base.yml` is the common Lyd customization layer for the three desktop driver variants. It adds:
+
+- Lyd terminal commands and system integration from `files/system`.
+- Git, GitHub CLI (`gh`), Android platform tools, Tailscale and terminal utilities.
+- Distrobox, Podman and Podman Compose.
+- Waterfox, SyncThingy, Skanpage, Haruna, Gwenview and Sticky as system Flatpaks.
+- Printing, scanning, network discovery, hardware utilities and the existing Lyd defaults.
+- Breeze components and dependencies used by the Mystical theme.
+
+Tailscale is installed but is not enabled automatically. Waterfox is configured as the default browser. The Mystical theme is applied to the workstation and both NVIDIA desktop images; the NVIDIA gaming image inherits it from its Lyd NVIDIA parent.
+
+Bazzite includes its own preinstalled applications and gaming components. This refactor intentionally leaves those upstream choices in place. A later cleanup can explicitly remove unwanted RPM packages and Flatpaks once the desired default application set has been tested.
+
+Reusable feature definitions:
+
 - `recipes/feature-virtualization.yml` — QEMU/KVM and libvirt.
 - `recipes/feature-development.yml` — Distrobox, Podman and Podman Compose.
 - `recipes/feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud and Gamescope.
-- `recipes/feature-gaming.yml` — Protontricks, ProtonPlus, Lutris and Heroic.
-- `recipes/feature-mystic.yml` — Mystical KDE theme and boot artwork.
+- `recipes/feature-gaming.yml` — ProtonPlus, Lutris and Heroic Flatpaks.
+- `recipes/feature-mystic.yml` — pinned Mystical KDE theme and boot artwork.
 
-## Minimal KDE foundation
+These are BlueBuild module fragments, not separate images merged together. Each final image has one upstream parent and composes its Lyd additions during the build.
 
-```bash
-bluebuild generate recipes/lyd-atomic-minimal.yml -o Containerfile
-bluebuild build recipes/lyd-atomic-minimal.yml
-```
-
-Published as `ghcr.io/lydiaperspective/lyd-atomic-minimal:latest`.
-
-## Build component images
+## Build desktop editions
 
 Install Podman and the BlueBuild CLI, then run from the repository root.
 
-### Shared workstation base
+### Intel/AMD workstation
 
 ```bash
-bluebuild generate recipes/lyd-atomic-base.yml -o Containerfile
-bluebuild build recipes/lyd-atomic-base.yml
+bluebuild generate recipes/lyd-atomic-workstation.yml -o Containerfile
+bluebuild build recipes/lyd-atomic-workstation.yml
 ```
 
-Published as `ghcr.io/lydiaperspective/lyd-atomic-base:latest`.
-
-### NVIDIA driver bases
-
-The proprietary image uses BlueBuild's Fedora Kinoite NVIDIA base with the 580.x driver branch:
+### Proprietary NVIDIA workstation
 
 ```bash
 bluebuild generate recipes/lyd-atomic-nvidia.yml -o Containerfile
 bluebuild build recipes/lyd-atomic-nvidia.yml
 ```
 
-The current open kernel module branch is built separately:
+### NVIDIA open kernel module workstation
 
 ```bash
 bluebuild generate recipes/lyd-atomic-nvidia-open.yml -o Containerfile
 bluebuild build recipes/lyd-atomic-nvidia-open.yml
 ```
 
-Both driver bases reuse the same `workstation-base.yml` module file. The open driver branch supports newer NVIDIA hardware; the proprietary 580 branch is retained for supported older cards. Check the upstream BlueBuild base-image release and GPU support before choosing a driver.
+The driver selection is inherited from the corresponding Bazzite image. Check Bazzite's current GPU compatibility guidance before choosing a driver family.
 
-### Final workstation editions
+### NVIDIA gaming workstation
 
-Build these after their parent images have been published:
+Build and publish `lyd-atomic-nvidia` first, then:
 
 ```bash
-bluebuild generate recipes/lyd-atomic-workstation.yml -o Containerfile
-bluebuild build recipes/lyd-atomic-workstation.yml
-
 bluebuild generate recipes/lyd-atomic-nvidia-gaming.yml -o Containerfile
 bluebuild build recipes/lyd-atomic-nvidia-gaming.yml
 ```
 
-Published final images:
+Published desktop images:
 
 - `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest`
+- `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest`
+- `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest`
 - `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest`
 
-The standard workstation is derived from `lyd-atomic-base` and adds virtualization, development and Mystical modules. The NVIDIA gaming workstation is derived from `lyd-atomic-nvidia` and adds virtualization, development, Steam, Sunshine, gaming launchers and Mystical modules.
+## Steam Deck
 
-### Steam Deck
-
-The Steam Deck image is built on `lyd-atomic-minimal`, not Bazzite. It installs Steam and the Gamescope Steam session, then adds Valve-specific support packages for the Deck controller, power button, fan, audio, firmware and SD-card hardware. It boots automatically into Gamescope Gaming Mode. Choosing **Switch to Desktop** in Steam opens regular KDE Plasma; SteamOS Manager is configured to return to Gaming Mode. Decky Loader is supported through `lyd-decky install` (run as the regular user, never with sudo). Tailscale is installed and enabled but still requires authentication. Bluetooth and fwupd are enabled. The image uses the Terra repository for Deck integration and Gamescope packages and RPM Fusion for Steam. Test suspend/resume, audio, controls, firmware updates and session switching on the target Deck before relying on it.
+The Steam Deck image builds directly from `ghcr.io/ublue-os/bazzite-deck:stable`. Bazzite supplies Gamescope Gaming Mode, KDE Desktop Mode, Steam and the Deck hardware stack. Lyd adds its terminal tools, GitHub CLI, Tailscale package (disabled by default), Mystical theme, version banner and Decky helper. The recipe deliberately avoids replacing Bazzite's session, login, controller, power or firmware configuration.
 
 ```bash
 bluebuild generate recipes/lyd-atomic-steamdeck.yml -o Containerfile
 bluebuild build recipes/lyd-atomic-steamdeck.yml
 ```
 
-### Server
+Decky Loader can be installed with Bazzite's `ujust setup-decky install` or `lyd-decky install` as the regular user.
+
+## Server and HTPC
+
+The server build remains independent of Bazzite and the KDE workstation layer:
 
 ```bash
 bluebuild generate recipes/lyd-server.yml -o Containerfile
 bluebuild build recipes/lyd-server.yml
 ```
 
-Published as `ghcr.io/lydiaperspective/lyd-atomic-server:latest`.
+The HTPC continues to use its existing Fedora bootc recipe, Plasma Bigscreen configuration and media Flatpaks.
 
 ## GitHub Actions
 
-The regular build workflow builds the shared workstation and minimal KDE bases, then the NVIDIA 580, NVIDIA open and server component images. It builds the final workstation, NVIDIA gaming and Steam Deck images after their parent images are available. Pull requests validate the independent component recipes; final images are built on pushes because their custom parent images must already exist in GHCR.
+The regular workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images in parallel. It then builds NVIDIA gaming after the Lyd NVIDIA parent has been published. Pull requests validate the independent image recipes; the NVIDIA gaming child image is built on pushes because its parent must already be available in GHCR.
 
-**Build all images and latest ISO** builds the complete set and then creates an ISO for the selected final edition. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts one already-published final image to a single-edition ISO.
+**Build all images and KDE live ISO** builds the workstation, NVIDIA, NVIDIA open, server, HTPC and Steam Deck images, then NVIDIA gaming, and finally creates the installer ISO. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts an already-published image to a single-edition ISO.
 
 ## Unified installer ISO
 
 The installer offers:
 
-- **KDE Workstation** — standard graphics, printing/scanning, Waterfox, SyncThingy, virtualization, development tools and Mystical theme.
-- **NVIDIA Gaming Workstation** — proprietary NVIDIA 580, Steam, GameMode, MangoHud, Gamescope, Protontricks, ProtonPlus, Lutris, Heroic, virtualization, development tools and Mystical theme.
-- **Server** — headless Fedora bootc server with Podman, Cockpit, SSH, firewalld and KVM/libvirt.
-- **HTPC (Plasma Bigscreen)** — living-room interface with controller navigation and media apps.
-- **Steam Deck** — Lyd minimal KDE based handheld image with automatic Steam Gaming Mode (Gamescope), KDE Plasma desktop mode, Valve hardware support, Bluetooth, Tailscale and firmware updates.
+- **KDE Workstation** — Bazzite KDE with Lyd tools, Waterfox, Flatpaks, virtualization, development tools and Mystical theme.
+- **NVIDIA Gaming Workstation** — Bazzite proprietary NVIDIA base with Steam, GameMode, MangoHud, Gamescope, Sunshine, gaming launchers, virtualization, development tools and Mystical theme.
+- **Server** — the unchanged headless Fedora bootc server with Podman, Cockpit, SSH, firewalld and KVM/libvirt.
+- **HTPC (Plasma Bigscreen)** — the existing living-room interface with controller navigation and media apps.
+- **Steam Deck** — Bazzite Deck with Lyd tools, theme and integrations.
 
 The selected image is downloaded from GHCR during installation; the operating-system images are not embedded in the ISO. An internet connection is required. Test the ISO in a UEFI virtual machine before physical installation and verify edition selection, storage layout, user creation, login, updates and rollback.
 
@@ -124,9 +139,7 @@ Add `cosign.key` as the Actions secret `COSIGN_PRIVATE_KEY` and `cosign.pub` as 
 
 ## NVIDIA and Secure Boot
 
-The NVIDIA gaming image includes Sunshine for Moonlight streaming. Run `lydsetup sunshine enable` to start it now and on future logins, or `lydsetup sunshine disable` to stop and disable it.
-
-The proprietary NVIDIA image uses the 580.x driver branch. The open NVIDIA image uses the current open kernel module branch. Driver compatibility depends on the GPU generation; verify the card is supported by the selected branch. Secure Boot behavior depends on the upstream base image's signed modules and enrolled signing key. Test driver loading with `nvidia-smi` after installation.
+The proprietary NVIDIA image uses Bazzite's proprietary driver variant; the NVIDIA open image uses Bazzite's open kernel module variant. Driver compatibility depends on GPU generation. Secure Boot behavior follows the selected upstream image's signing configuration. Test driver loading with `nvidia-smi` after installation.
 
 ## Mystical theme
 
@@ -134,6 +147,4 @@ The Mystical theme is maintained in [lyd-kde-themes](https://github.com/lydiaper
 
 ## Development tooling
 
-The final workstation editions include Distrobox, Podman and Podman Compose. Zed remains a separate per-user application and can be installed with Zed's official Linux installer.
-
-The BlueBuild development Distrobox is available in the development image; enter it with `lydev`. Use the recipe names above when building locally.
+The desktop editions include Distrobox, Podman and Podman Compose. Zed remains a separate per-user application and can be installed with Zed's official Linux installer. The BlueBuild development Distrobox is available with `lydev`.

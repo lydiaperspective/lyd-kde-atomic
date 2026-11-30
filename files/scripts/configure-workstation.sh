@@ -12,18 +12,20 @@ install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 # Waterfox is provisioned as a system Flatpak and configured as the default browser.
-# The Kinoite base may also retain its Firefox RPM; it is not the default.
-# Verify the NVIDIA userspace driver is present and on the expected branch.
+# Bazzite may also include Firefox; Waterfox is configured as the default browser.
+# Bazzite owns the NVIDIA driver version and kernel module lifecycle.
+# Validate the userspace tools without pinning Lyd to a specific driver release.
 # Do not use modinfo here: image builds do not have the host's booted kernel
 # module tree, so a valid prebuilt NVIDIA module may not be visible at build
 # time. Kernel-module availability is a runtime/boot validation.
-NVIDIA_PACKAGE="$(rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}' nvidia-driver)"
-echo "Detected NVIDIA driver package: $NVIDIA_PACKAGE"
-if [[ ! "$NVIDIA_PACKAGE" =~ ^nvidia-driver-580\. ]]; then
-  echo "Expected proprietary NVIDIA 580.x, found: $NVIDIA_PACKAGE" >&2
+rpm -q nvidia-driver >/dev/null 2>&1 || {
+  echo "The proprietary NVIDIA userspace driver package is missing from Bazzite." >&2
   exit 1
-fi
-command -v nvidia-smi >/dev/null 2>&1 || { echo "nvidia-smi is missing from the NVIDIA base image" >&2; exit 1; }
+}
+command -v nvidia-smi >/dev/null 2>&1 || {
+  echo "nvidia-smi is missing from the Bazzite NVIDIA base image" >&2
+  exit 1
+}
 
 systemctl enable lyd-swapfile.service
 
@@ -36,8 +38,8 @@ text/html=net.waterfox.waterfox.desktop
 application/xhtml+xml=net.waterfox.waterfox.desktop
 EOF
 
-# Keep the base Firefox RPM installed, but hide its launcher in favour of
-# Waterfox. This avoids an rpm-ostree override against the Fedora base.
+# Keep any inherited Firefox RPM available, but hide its launcher in favour of
+# Waterfox. This avoids an rpm-ostree override against the immutable base image.
 install -d /usr/local/share/applications
 for desktop_file in firefox.desktop org.mozilla.firefox.desktop org.mozilla.firefox-rpm.desktop; do
   cat > "/usr/local/share/applications/$desktop_file" <<'DESKTOP'
@@ -80,9 +82,9 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA
-Fedora Kinoite 45 base
-Minimal KDE Plasma workstation
-Proprietary NVIDIA 580.x driver and prebuilt kernel module
+Bazzite KDE base (proprietary NVIDIA drivers)
+KDE Plasma workstation with Lyd customizations
+Bazzite maintains the NVIDIA driver and kernel module
 Waterfox is provided as a Flathub Flatpak and is the default web browser.
 System image switching and updates are managed with lydmanage; see lydhelp.
 EOF
