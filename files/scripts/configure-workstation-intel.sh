@@ -69,10 +69,10 @@ AUTOSTART
 
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
-Lyd Atomic Standard
-Fedora Kinoite 45 base
-Minimal KDE Plasma workstation
-This edition uses the standard Fedora graphics stack.
+Lyd Atomic Workstation
+Bazzite KDE base (Intel/AMD graphics)
+KDE Plasma workstation with Lyd customizations
+Bazzite maintains the kernel and graphics stack.
 Waterfox is provided as a Flathub Flatpak and is the default web browser.
 The Fedora base Firefox launcher is hidden; the RPM remains available in the base image.
 System image switching and updates are managed with lydmanage; see lydhelp.
