@@ -12,7 +12,7 @@ install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 
-# The open-driver base supplies the kernel module and userspace stack.
+# The Fedora Kinoite open-driver base supplies the kernel module and userspace stack.
 command -v nvidia-smi >/dev/null 2>&1 || {
   echo "nvidia-smi is missing from the NVIDIA open base image" >&2
   exit 1
@@ -76,7 +76,7 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA Open
-Bazzite KDE base (NVIDIA open kernel module drivers)
+Fedora Kinoite NVIDIA open base (open kernel module drivers)
 KDE Plasma workstation with Lyd customizations.
 Waterfox is the default browser; Lyd applications are provisioned as system Flatpaks.
 EOF

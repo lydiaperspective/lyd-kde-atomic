@@ -1,8 +1,9 @@
 ---
-# Shared Lyd desktop layer for all Bazzite KDE desktop driver variants.
-# Keep this list focused on Lyd additions; Bazzite supplies the KDE/gaming base.
+# Shared KDE workstation layer used by all KDE desktop driver images.
 modules:
   - type: dnf
+    repos:
+      nonfree: rpmfusion
     install:
       packages:
         - dolphin
@@ -19,6 +20,7 @@ modules:
         - sddm-breeze
         - flatpak
         - git
+        - distrobox
         - gh
         - android-tools
         - curl
@@ -45,6 +47,7 @@ modules:
         - fuse-libs
         - fuse3
         - fuse3-libs
+        - xorg-x11-server-Xwayland
         - xdg-desktop-portal
         - xdg-desktop-portal-kde
         - cups
@@ -60,9 +63,12 @@ modules:
         - solaar
         - liquidctl
         - lm_sensors
+    remove:
+      packages:
+        - firefox
+        - firefox-langpacks
   - type: script
     scripts:
-      - remove-bazzite-apps.sh
       - configure-discover-flatpak-only.sh
       - patch-distrobox-ro-rslave.sh
   - type: default-flatpaks

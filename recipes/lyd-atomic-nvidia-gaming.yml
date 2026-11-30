@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-nvidia-gaming
-description: NVIDIA proprietary Bazzite KDE gaming workstation with virtualization, development tools, Steam, Sunshine and the Mystical theme.
+description: NVIDIA 580 KDE gaming workstation with Sunshine, virtualization, development tools, Steam and the Mystical theme.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia
 image-version: "latest"
 modules:
@@ -12,3 +12,4 @@ modules:
     install:
       packages:
         - plasma-bigscreen
+  - from-file: feature-mystic.yml

@@ -1,24 +1,24 @@
 # Lyd Atomic
 
-A modular Fedora bootc / KDE Plasma operating system built with BlueBuild, using upstream Bazzite images as the foundation for desktop and handheld editions.
+A modular Fedora bootc / KDE Plasma operating system built with BlueBuild. Desktop images use Lyd's own Fedora Kinoite base and driver-specific Fedora Kinoite NVIDIA bases.
 
 ## Published images
 
 | Image | Upstream base | Purpose |
 |---|---|---|
-| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Bazzite KDE | Intel/AMD workstation with Lyd tools, Waterfox, Flatpaks, virtualization and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Bazzite NVIDIA proprietary | NVIDIA workstation with Lyd customizations and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Bazzite NVIDIA open | NVIDIA open kernel module workstation with Lyd customizations and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with Steam, Sunshine, gaming launchers, virtualization and development tools |
+| `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Fedora Kinoite | Shared KDE workstation base with Lyd tools, Waterfox, Flatpaks and printing/scanning |\n| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Lyd Atomic Base | Intel/AMD workstation with virtualization, development tools and Mystical theme |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Fedora Kinoite NVIDIA | Proprietary NVIDIA workstation base with Lyd customizations |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Fedora Kinoite NVIDIA Open | NVIDIA open kernel module workstation base with Lyd customizations |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with native Steam, Sunshine, gaming launchers, virtualization and development tools |
 | `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Bazzite Deck | Steam Deck Gaming Mode and Desktop Mode with Lyd tools, theme and integrations |
 | `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Fedora bootc | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
 | `ghcr.io/lydiaperspective/lyd-atomic-htpc:latest` | Fedora bootc | KDE Plasma Bigscreen living-room system |
 
-The three desktop driver variants are built directly on their matching Bazzite KDE images. Lyd adds the terminal tools, system packages, default Flatpaks, Waterfox browser defaults, printing/scanning support, system integrations and Mystical theme. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds its gaming and virtualization features. The Steam Deck image builds directly on Bazzite Deck.
+The regular workstation builds on `lyd-atomic-base`, which is based on Fedora Kinoite. The proprietary and open NVIDIA editions build on the matching Fedora Kinoite NVIDIA base images. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds native Steam, gaming launchers, Sunshine, virtualization and development features. The Steam Deck remains a separate Bazzite Deck-based edition.
 
 The server image remains its own Fedora bootc build and does not inherit Bazzite or KDE components. The HTPC also remains on its existing Fedora bootc foundation.
 
-The previous `lyd-atomic-base` and `lyd-atomic-minimal` recipes are legacy foundations and are no longer part of the main desktop build pipeline.
+`lyd-atomic-base` is the shared workstation foundation. `lyd-atomic-minimal` remains a separate minimal KDE live-ISO foundation.
 
 ## Modular build layout
 
@@ -39,7 +39,7 @@ The shared Lyd desktop layer adds Git, GitHub CLI, Android platform tools, Tails
 
 The Mystical theme is applied to the standard, proprietary NVIDIA and NVIDIA open desktop images. The NVIDIA gaming image inherits the theme from its Lyd NVIDIA parent.
 
-Bazzite brings its own preinstalled applications and gaming components. This refactor intentionally keeps the upstream defaults for now. Unwanted RPM packages and Flatpaks can be explicitly removed in a later cleanup after the desired application set has been tested.
+The desktop images use Fedora Kinoite foundations rather than inheriting Bazzite's desktop application and gaming stack. Steam is installed natively only in the NVIDIA Gaming edition; the regular workstation does not include Steam or Lutris.
 
 ## Server
 
@@ -47,7 +47,7 @@ The server image is independent of the KDE desktop chain. Its Fedora bootc recip
 
 ## Build and installer
 
-The regular GitHub Actions workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images, plus the Steam Deck image based directly on Bazzite Deck. It then builds the NVIDIA gaming image after its Lyd NVIDIA parent has been published. All images share one version number and the successful version is recorded only after every image build completes.
+The regular GitHub Actions workflow builds the shared Lyd workstation base first, then the NVIDIA, NVIDIA open, server and HTPC images. It builds the workstation and NVIDIA Gaming final images after their parent images are available, and builds the separate Steam Deck image from Bazzite Deck. All images share one version number and the successful version is recorded only after every image build completes.
 
 The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
 

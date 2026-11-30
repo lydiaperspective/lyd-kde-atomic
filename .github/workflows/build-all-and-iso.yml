@@ -13,15 +13,35 @@ permissions:
   id-token: write
 
 jobs:
-  build-images:
+  build-base:
+    name: Build shared Lyd workstation base
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and publish lyd-atomic-base
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-base.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: 0
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
+  build-components:
     name: Build ${{ matrix.flavour }} image
+    needs: build-base
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - flavour: workstation
-            recipe: lyd-atomic-workstation.yml
           - flavour: nvidia
             recipe: lyd-atomic-nvidia.yml
           - flavour: nvidia-open
@@ -30,9 +50,9 @@ jobs:
             recipe: lyd-server.yml
           - flavour: htpc
             recipe: lyd-atomic-htpc.yml
-          - flavour: steamdeck
-            recipe: lyd-atomic-steamdeck.yml
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
       - name: Build and publish ${{ matrix.flavour }}
         uses: blue-build/github-action@v1
         with:
@@ -48,15 +68,46 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
-  build-nvidia-gaming:
-    name: Build NVIDIA gaming image
-    needs: build-images
+  build-final:
+    name: Build final ${{ matrix.flavour }} image
+    needs: [build-base, build-components]
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavour: workstation
+            recipe: lyd-atomic-workstation.yml
+          - flavour: nvidia-gaming
+            recipe: lyd-atomic-nvidia-gaming.yml
     steps:
-      - name: Build and publish NVIDIA gaming
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and publish ${{ matrix.flavour }}
         uses: blue-build/github-action@v1
         with:
-          recipe: lyd-atomic-nvidia-gaming.yml
+          recipe: ${{ matrix.recipe }}
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: 0
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
+  build-steamdeck:
+    name: Build Steam Deck image
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and publish Steam Deck
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-steamdeck.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
           registry_token: ${{ secrets.GITHUB_TOKEN }}
@@ -70,7 +121,7 @@ jobs:
 
   iso:
     name: Build and release KDE live installer ISO
-    needs: [build-images, build-nvidia-gaming]
+    needs: [build-final, build-steamdeck]
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository

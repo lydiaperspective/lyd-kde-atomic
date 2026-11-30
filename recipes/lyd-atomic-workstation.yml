@@ -1,20 +1,9 @@
 ---
 name: lyd-atomic-workstation
-description: Lyd KDE workstation based directly on Bazzite with Lyd tools, applications, virtualization and the Mystical theme.
-base-image: ghcr.io/ublue-os/bazzite
-image-version: "stable"
+description: Complete KDE workstation based on the Lyd Fedora Kinoite base with virtualization, development tools and the Mystical theme.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-base
+image-version: "latest"
 modules:
-  - from-file: workstation-base.yml
-  # The regular workstation intentionally omits Bazzite's Steam package.
-  # NVIDIA and gaming editions retain the Steam supplied by their Bazzite base.
-  - type: script
-    scripts:
-      - remove-workstation-steam.sh
-  - type: script
-    scripts:
-      - install-lyd-tools.sh
-      - configure-workstation-intel.sh
-      - enable-bib-repositories.sh
   - from-file: feature-virtualization.yml
   - from-file: feature-development.yml
   - from-file: feature-mystic.yml

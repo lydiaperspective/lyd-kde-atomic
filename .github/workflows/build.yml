@@ -3,14 +3,13 @@ name: Build Lyd Atomic
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/**", "installer/**"]
+    paths-ignore: ["**.md", "docs/**", "VERSION", "installer/**"]
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
       - "docs/**"
       - "installer/**"
-      - ".github/workflows/**"
   workflow_dispatch:
 
 concurrency:
@@ -44,16 +43,41 @@ jobs:
           echo "version=$next" >> "$GITHUB_OUTPUT"
           echo "Building Lyd Atomic v$next"
 
-  build-images:
-    name: Build ${{ matrix.flavour }} image
+  build-base:
+    name: Build shared Lyd workstation base
     needs: [prepare-version]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image version
+        env:
+          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
+        run: |
+          mkdir -p files/system/etc
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+      - name: Build and publish lyd-atomic-base
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-base.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
+  build-components:
+    name: Build ${{ matrix.flavour }} image
+    needs: [prepare-version, build-base]
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - flavour: workstation
-            recipe: lyd-atomic-workstation.yml
           - flavour: nvidia
             recipe: lyd-atomic-nvidia.yml
           - flavour: nvidia-open
@@ -85,6 +109,42 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
+  build-final:
+    name: Build final ${{ matrix.flavour }} image
+    needs: [prepare-version, build-base, build-components]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavour: workstation
+            recipe: lyd-atomic-workstation.yml
+          - flavour: nvidia-gaming
+            recipe: lyd-atomic-nvidia-gaming.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image version
+        env:
+          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
+        run: |
+          mkdir -p files/system/etc
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+      - name: Build and publish ${{ matrix.flavour }}
+        uses: blue-build/github-action@v1
+        with:
+          recipe: ${{ matrix.recipe }}
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: 0
+          push: true
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
   build-steamdeck:
     name: Build Steam Deck image
     needs: [prepare-version]
@@ -112,37 +172,9 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
-  build-nvidia-gaming:
-    name: Build NVIDIA gaming image
-    needs: [prepare-version, build-images]
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set image version
-        env:
-          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
-        run: |
-          mkdir -p files/system/etc
-          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
-      - name: Build and publish NVIDIA gaming
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-nvidia-gaming.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
   record-successful-version:
     name: Record successful image version
-    needs: [prepare-version, build-images, build-nvidia-gaming, build-steamdeck]
+    needs: [prepare-version, build-base, build-components, build-final, build-steamdeck]
     if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:

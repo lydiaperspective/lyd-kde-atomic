@@ -12,18 +12,18 @@ install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 # Waterfox is provisioned as a system Flatpak and configured as the default browser.
-# Bazzite may also include Firefox; Waterfox is configured as the default browser.
-# Bazzite owns the NVIDIA driver version and kernel module lifecycle.
+# Firefox may be present in the Fedora Kinoite NVIDIA base; Waterfox is the default browser.
+# The selected Fedora Kinoite NVIDIA base owns its driver and kernel module lifecycle.
 # Validate the userspace tools without pinning Lyd to a specific driver release.
 # Do not use modinfo here: image builds do not have the host's booted kernel
 # module tree, so a valid prebuilt NVIDIA module may not be visible at build
 # time. Kernel-module availability is a runtime/boot validation.
 rpm -q nvidia-driver >/dev/null 2>&1 || {
-  echo "The proprietary NVIDIA userspace driver package is missing from Bazzite." >&2
+  echo "The proprietary NVIDIA userspace driver package is missing from the Fedora Kinoite NVIDIA base." >&2
   exit 1
 }
 command -v nvidia-smi >/dev/null 2>&1 || {
-  echo "nvidia-smi is missing from the Bazzite NVIDIA base image" >&2
+  echo "nvidia-smi is missing from the Fedora Kinoite NVIDIA base image" >&2
   exit 1
 }
 
@@ -38,8 +38,7 @@ text/html=net.waterfox.waterfox.desktop
 application/xhtml+xml=net.waterfox.waterfox.desktop
 EOF
 
-# Keep any inherited Firefox RPM available, but hide its launcher in favour of
-# Waterfox. This avoids an rpm-ostree override against the immutable base image.
+# Waterfox is provisioned as a system Flatpak and configured as the default browser.
 install -d /usr/local/share/applications
 for desktop_file in firefox.desktop org.mozilla.firefox.desktop org.mozilla.firefox-rpm.desktop; do
   cat > "/usr/local/share/applications/$desktop_file" <<'DESKTOP'
@@ -82,9 +81,9 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA
-Bazzite KDE base (proprietary NVIDIA drivers)
+Fedora Kinoite NVIDIA base (proprietary NVIDIA drivers)
 KDE Plasma workstation with Lyd customizations
-Bazzite maintains the NVIDIA driver and kernel module
+The upstream NVIDIA base maintains the driver and kernel module
 Waterfox is provided as a Flathub Flatpak and is the default web browser.
 System image switching and updates are managed with lydmanage; see lydhelp.
 EOF
