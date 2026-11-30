@@ -27,9 +27,8 @@ enable_global_if_present() {
 }
 
 disable_global_if_present() {
-  local unit="$1"
-  if [[ -f "/usr/lib/systemd/user/$unit" || -f "/etc/systemd/user/$unit" ]]; then
-    systemctl --global disable "$unit" || true
+  if [[ -f "/usr/lib/systemd/user/$1" || -f "/etc/systemd/user/$1" ]]; then
+    systemctl --global disable "$1" || true
   fi
 }
 
@@ -56,7 +55,6 @@ fi
 # Tell SteamOS Manager that returning from Gaming Mode should return to Plasma.
 python3 - "$PLATFORM" <<'PY'
 from pathlib import Path
-import re
 import sys
 
 path = Path(sys.argv[1])
@@ -71,7 +69,6 @@ for line in lines:
     if stripped == "[session]":
         if in_session and not desktop_written:
             out.append('desktop = "plasma.desktop"')
-            desktop_written = True
         in_session = True
         session_seen = True
         desktop_written = False
@@ -80,9 +77,8 @@ for line in lines:
     if stripped.startswith("[") and stripped.endswith("]"):
         if in_session and not desktop_written:
             out.append('desktop = "plasma.desktop"')
-            desktop_written = True
         in_session = False
-    if in_session and re.match(r"^\\s*desktop\\s*=", line):
+    if in_session and stripped.startswith("desktop"):
         if not desktop_written:
             out.append('desktop = "plasma.desktop"')
             desktop_written = True
@@ -94,7 +90,7 @@ if in_session and not desktop_written:
 if not session_seen:
     out.extend(["", "[session]", 'desktop = "plasma.desktop"'])
 
-path.write_text("\\n".join(out) + "\\n")
+path.write_text("\n".join(out) + "\n")
 PY
 
 # SDDM selects the Gamescope session on login; the custom one-shot service
