@@ -3,7 +3,7 @@ name: Build Lyd Atomic
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/build.yml", ".github/workflows/build-unified-iso.yml", ".github/workflows/build-steamdeck.yml", "recipes/lyd-atomic-steamdeck-packages.yml", "installer/**", "recipes/lyd-atomic-steamdeck.yml", "files/steamdeck/**", "files/system/etc/modules-load.d/lyd-steam-input.conf", "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules", "files/scripts/configure-steamdeck.sh"]
+    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/build-unified-iso.yml", ".github/workflows/build-steamdeck.yml", "recipes/lyd-atomic-steamdeck-packages.yml", "installer/**", "recipes/lyd-atomic-steamdeck.yml", "files/steamdeck/**", "files/system/etc/modules-load.d/lyd-steam-input.conf", "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules", "files/scripts/configure-steamdeck.sh"]
   pull_request:
     branches: [main]
     paths-ignore:
@@ -18,7 +18,6 @@ on:
       - "files/system/etc/modules-load.d/lyd-steam-input.conf"
       - "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules"
       - ".github/workflows/build-unified-iso.yml"
-      - ".github/workflows/build.yml"
   workflow_dispatch:
 
 concurrency:
