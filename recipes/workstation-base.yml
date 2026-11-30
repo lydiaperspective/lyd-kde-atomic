@@ -3,9 +3,6 @@
 # Keep this list focused on Lyd additions; Bazzite supplies the KDE/gaming base.
 modules:
   - type: dnf
-    repos:
-      copr:
-        - codifryed/CoolerControl
     install:
       packages:
         - dolphin
@@ -30,7 +27,6 @@ modules:
         - python3
         - python3-pip
         - bash-completion
-        - htop
         - fastfetch
         - btrfs-progs
         - util-linux
@@ -60,17 +56,18 @@ modules:
         - firewalld
         - samba
         - nfs-utils
-        - tuned
-        - tuned-ppd
         - tailscale
         - solaar
-        - coolercontrol
-        - coolercontrold
         - liquidctl
         - lm_sensors
   - type: script
     scripts:
+      - remove-bazzite-apps.sh
+      - remove-workstation-steam.sh
       - patch-distrobox-ro-rslave.sh
+  - type: script
+    scripts:
+      - configure-coolercontrol-cleanup.sh
   - type: default-flatpaks
     configurations:
       - scope: system
