@@ -107,7 +107,6 @@ processes) cat <<'EOF'
 PROCESSES
   ps aux              List running processes
   top                 Interactive process monitor; press q to quit
-  htop                Friendlier process monitor, if installed
   pgrep NAME          Find process IDs by name
   kill PID            Ask a process to exit
   kill -TERM PID      Send a normal termination signal
