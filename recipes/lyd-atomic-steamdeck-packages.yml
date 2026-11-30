@@ -30,11 +30,13 @@ modules:
       auto-remove: false
       packages:
         - plasma-login-manager
+  # This is the lean Deck-focused subset of Bazzite's Deck package stage.
+  # Bazzite-only news hooks, audio noise-suppression extras and unrelated
+  # desktop utilities are intentionally not included.
   - type: dnf
     repos:
       copr:
         - ublue-os/bazzite
-        - ycollet/audinux
       nonfree: rpmfusion
     install:
       packages:
@@ -54,13 +56,12 @@ modules:
         - jupiter-hw-support-btrfs
         - galileo-mura
         - steamdeck-dsp
-        - ladspa-noise-suppression-for-voice
-        - license-noise-suppression-for-voice
         - powerbuttond
         - inputplumber
         - hid-replay
         - vpower
         - steam-notif-daemon
+        - sdgyrodsu
         - plasma-applet-tdp-control
         - qt6-qtvirtualkeyboard
         - xorg-x11-server-Xvfb
