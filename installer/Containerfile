@@ -47,7 +47,7 @@ RUN useradd --create-home --shell /bin/bash --groups wheel liveuser && \
 # Plasma Setup is a separate first-boot service; mark it complete and mask it
 # so the live ISO never launches the installed-system onboarding wizard.
 RUN install -d /etc/plasmalogin.conf.d && \
-    printf '%s\\n' '[Autologin]' 'User=liveuser' 'Session=plasma.desktop' > /etc/plasmalogin.conf.d/10-lyd-live.conf && \
+    printf '%s\n' '[Autologin]' 'User=liveuser' 'Session=plasma.desktop' > /etc/plasmalogin.conf.d/10-lyd-live.conf && \
     touch /etc/plasma-setup-done && \
     ln -sfn /dev/null /etc/systemd/system/plasma-setup.service && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
