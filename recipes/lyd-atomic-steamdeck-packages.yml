@@ -31,8 +31,8 @@ modules:
       packages:
         - plasma-login-manager
   # This is the lean Deck-focused subset of Bazzite's Deck package stage.
-  # Bazzite-only news hooks, audio noise-suppression extras and unrelated
-  # desktop utilities are intentionally not included.
+  # Keep runtime dependencies required by Bazzite Deck packages; unrelated
+  # news hooks and desktop utilities remain excluded.
   - type: dnf
     repos:
       copr:
@@ -56,6 +56,7 @@ modules:
         - jupiter-hw-support-btrfs
         - galileo-mura
         - steamdeck-dsp
+        - ladspa-noise-suppression-for-voice
         - powerbuttond
         - inputplumber
         - hid-replay
