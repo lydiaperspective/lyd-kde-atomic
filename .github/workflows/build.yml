@@ -3,14 +3,14 @@ name: Build Lyd Atomic
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/build-unified-iso.yml", "installer/**"]
+    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/**", "installer/**"]
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
       - "docs/**"
       - "installer/**"
-      - ".github/workflows/build-unified-iso.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 concurrency:

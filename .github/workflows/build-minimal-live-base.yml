@@ -1,0 +1,51 @@
+name: Build Lyd Atomic Minimal Live Base
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'recipes/lyd-atomic-minimal.yml'
+      - 'files/scripts/configure-minimal.sh'
+      - 'files/scripts/install-lyd-tools.sh'
+      - 'files/system/**'
+      - '.github/workflows/build-minimal-live-base.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'recipes/lyd-atomic-minimal.yml'
+      - 'files/scripts/configure-minimal.sh'
+      - 'files/scripts/install-lyd-tools.sh'
+      - 'files/system/**'
+      - '.github/workflows/build-minimal-live-base.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: minimal-live-base-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  build:
+    name: Build lyd-atomic-minimal
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and publish minimal image
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-minimal.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
