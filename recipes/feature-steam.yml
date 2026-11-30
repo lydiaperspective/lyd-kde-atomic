@@ -1,7 +1,12 @@
 ---
 modules:
-  # Bazzite already provides Steam, Steam devices, MangoHud and Gamescope.
-  # Keep only Lyd's Steam-specific configuration overlay here.
+  # The shared Bazzite workstation base removes Steam; gaming editions add it
+  # back here so regular workstation images remain free of Steam.
+  - type: dnf
+    install:
+      packages:
+        - steam
+        - steam-devices
   - type: files
     files:
       - source: steam
