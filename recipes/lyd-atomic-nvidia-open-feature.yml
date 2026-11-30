@@ -1,18 +1,12 @@
 ---
 name: lyd-atomic-nvidia-open-feature
-description: NVIDIA open kernel module driver feature layer for the Lyd Kinoite workstation.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
+description: Fedora Kinoite NVIDIA open kernel module foundation with the shared Lyd workstation configuration.
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open
 image-version: "latest"
 modules:
-  - type: dnf
-    repos:
-      nonfree: rpmfusion
-    install:
-      packages:
-        - akmod-nvidia-open
-        - xorg-x11-drv-nvidia-cuda
-        - nvidia-settings
-        - nvidia-modprobe
+  - from-file: workstation-base.yml
+  - from-file: general-additions.yml
+  - from-file: lyd-additions.yml
   - type: script
     scripts:
       - configure-workstation-nvidia-open.sh
