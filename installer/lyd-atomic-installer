@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Select the bootc image before starting Anaconda. The selected Kickstart
+# command is read from /usr/share/anaconda/interactive-defaults.ks.
+selection="$(kdialog --title "Install Lyd Atomic" --menu \
+  "Choose which Lyd Atomic edition to install. An internet connection is required to download it." \
+  workstation "KDE Workstation" \
+  nvidia "NVIDIA Proprietary" \
+  nvidia-open "NVIDIA Open" \
+  nvidia-gaming "NVIDIA Gaming Workstation" \
+  steamdeck "Steam Deck" \
+  server "Server" \
+  htpc "HTPC (Plasma Bigscreen)")" || exit 0
+
+case "$selection" in
+  workstation) image="ghcr.io/lydiaperspective/lyd-atomic-workstation:latest" ;;
+  nvidia) image="ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest" ;;
+  nvidia-open) image="ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest" ;;
+  nvidia-gaming) image="ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest" ;;
+  steamdeck) image="ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest" ;;
+  server) image="ghcr.io/lydiaperspective/lyd-atomic-server:latest" ;;
+  htpc) image="ghcr.io/lydiaperspective/lyd-atomic-htpc:latest" ;;
+  *) kdialog --error "Invalid edition selection."; exit 1 ;;
+esac
+
+printf 'bootc --source-imgref=registry:%s --target-imgref=%s\n' "$image" "$image" |
+  sudo tee /usr/share/anaconda/interactive-defaults.ks >/dev/null
+
+exec liveinst
