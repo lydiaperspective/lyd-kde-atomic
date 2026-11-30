@@ -1,7 +1,7 @@
 ---
 name: lyd-atomic-htpc-additions
-description: Plasma Bigscreen and living-room hardware/media support layered on the shared Kinoite workstation.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
+description: Plasma Bigscreen, living-room media playback, controller and hardware support.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-htpc-base
 image-version: "latest"
 modules:
   - type: dnf
@@ -10,30 +10,9 @@ modules:
     install:
       packages:
         - plasma-bigscreen
-        - plasma-bigscreen-wayland
-        - plasma-workspace-wayland
-        - plasma-nm
-        - sddm
-        - sddm-breeze
-        - NetworkManager-wifi
-        - wpa_supplicant
-        - wireless-regdb
-        - iw
-        - rfkill
-        - linux-firmware
-        - pipewire
-        - pipewire-alsa
-        - pipewire-pulseaudio
-        - wireplumber
-        - bluez
-        - bluez-obexd
-        - bluedevil
         - bluez-tools
-        - tailscale
-        - firewalld
         - steam-devices
         - evtest
-        - libva-intel-driver
         - libva-utils
         - mesa-dri-drivers
         - ffmpeg-free
@@ -54,17 +33,3 @@ modules:
           - com.spotify.Client
           - app.grayjay.Grayjay
           - org.fcast.Receiver
-  - type: script
-    scripts:
-      - configure-htpc.sh
-  - type: systemd
-    system:
-      enabled:
-        - NetworkManager.service
-        - bluetooth.service
-        - firewalld.service
-        - sddm.service
-        - lyd-htpc-autologin.service
-        - lyd-htpc-remote.service
-        - lyd-htpc-updates.timer
-        - lyd-systemd-daemon-reload.service
