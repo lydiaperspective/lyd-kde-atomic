@@ -98,3 +98,5 @@ modules:
         - cups.service
         - avahi-daemon.service
         - lyd-systemd-daemon-reload.service
+      disabled:
+        - tailscaled.service
