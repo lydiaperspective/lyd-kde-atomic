@@ -15,7 +15,7 @@ __all__ = ["LydAtomicEditionTUISpoke"]
 EDITIONS = {
     "1": ("workstation", "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest", "KDE Workstation (Intel / AMD)"),
     "2": ("nvidia", "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest", "KDE Workstation (NVIDIA Proprietary)"),
-    "3": ("nvidia-open", "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest", "KDE Workstation (NVIDIA Open)"),
+    "3": ("nvidia-open", "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest", "KDE Workstation (NVIDIA Open, Turing+)"),
     "4": ("nvidia-gaming", "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest", "NVIDIA Gaming Workstation"),
     "5": ("server", "ghcr.io/lydiaperspective/lyd-atomic-server:latest", "Server"),
     "6": ("htpc", "ghcr.io/lydiaperspective/lyd-atomic-htpc:latest", "HTPC (Plasma Bigscreen)"),
