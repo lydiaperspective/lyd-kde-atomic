@@ -4,3 +4,13 @@ description: Final Lyd KDE workstation with general, Lyd and Mystical theme addi
 base-image: ghcr.io/lydiaperspective/lyd-atomic-mystic
 image-version: "latest"
 modules: []
+  - type: dnf
+    install:
+      packages:
+        - tuned
+        - tuned-ppd
+  - type: systemd
+    system:
+      enabled:
+        - tuned.service
+        - tuned-ppd.service
