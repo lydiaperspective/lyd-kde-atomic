@@ -25,7 +25,8 @@ Usage:
   lydmanage switch IMAGE   Switch to another bootc image
   lydmanage status         Show current and staged deployments
   lydm                    Short alias for lydmanage
-  lydsetup                Configure services and firewall rules (see lydsetup firewall)
+  lydsetup                Configure the system (see lydsetup --help)
+  lydsetup hostname       Set the system hostname
   lydsetup firewall       List firewall subcommands and usage
   lydsetup tailscale      List Tailscale setup commands
   lydsetup sunshine       Enable or disable Sunshine streaming
@@ -106,7 +107,6 @@ processes) cat <<'EOF'
 PROCESSES
   ps aux              List running processes
   top                 Interactive process monitor; press q to quit
-  htop                Friendlier process monitor, if installed
   pgrep NAME          Find process IDs by name
   kill PID            Ask a process to exit
   kill -TERM PID      Send a normal termination signal

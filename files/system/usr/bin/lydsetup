@@ -2,7 +2,7 @@
 # Lyd Atomic service and firewall setup helper.
 set -Eeuo pipefail
 
-VERSION="1.4.2"
+VERSION="1.4.3"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydsetup as your regular user, not with sudo."; }
@@ -725,6 +725,26 @@ sunshine_disable() {
   echo "Sunshine is stopped and disabled for this user."
 }
 
+set_hostname() {
+  need_user
+  command -v hostnamectl >/dev/null 2>&1 || die "hostnamectl is not available."
+  need_sudo
+
+  local requested="${1:-}"
+  if [[ -z "$requested" ]]; then
+    printf 'Current hostname: %s\n' "$(hostnamectl --static 2>/dev/null || hostname)"
+    read -r -p "New hostname (leave blank to cancel): " requested
+    [[ -n "$requested" ]] || { echo "Hostname change cancelled."; return 0; }
+  fi
+
+  [[ "$requested" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]] || die "Invalid hostname. Use 1-63 letters, numbers or hyphens; it must start and end with a letter or number."
+  sudo hostnamectl set-hostname "$requested"
+  local actual
+  actual="$(hostnamectl --static)"
+  [[ "$actual" == "$requested" ]] || die "Hostname change could not be verified (reported: $actual)."
+  printf 'Hostname set to %s. The change is persistent and applies system-wide.\n' "$actual"
+}
+
 usage() {
   cat <<HELP
 lydsetup $VERSION
@@ -843,6 +863,15 @@ HELP
 }
 main() {
   case "${1:-}" in
+    hostname)
+      [[ $# -le 2 ]] || die "Usage: lydsetup hostname [NAME]"
+      if [[ "${2:-}" == --help || "${2:-}" == -h ]]; then
+        echo "Usage: lydsetup hostname [NAME]"
+        echo "Set the persistent system hostname; omit NAME for an interactive prompt."
+        exit 0
+      fi
+      set_hostname "${2:-}"
+      ;;
     networkshare)
       if [[ $# -eq 1 || "${2:-}" == --help || "${2:-}" == -h ]]; then
         echo "Network share commands:"

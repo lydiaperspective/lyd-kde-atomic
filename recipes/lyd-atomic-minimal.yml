@@ -23,7 +23,6 @@ modules:
         - jq
         - python3
         - bash-completion
-        - htop
         - fastfetch
         - btrfs-progs
         - util-linux
