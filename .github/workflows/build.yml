@@ -27,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: version
+        shell: bash
         run: |
           current="$(tr -d '[:space:]' < VERSION)"
           if [[ ! "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
@@ -38,111 +39,161 @@ jobs:
 
   workstation-base:
     needs: prepare
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: lyd-atomic-base.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: lyd-atomic-base.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   general-additions:
     needs: [prepare, workstation-base]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: lyd-atomic-general.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: lyd-atomic-general.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   lyd-additions:
     needs: [prepare, general-additions]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: lyd-atomic-additions.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: lyd-atomic-additions.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   mystic-theme:
     needs: [prepare, lyd-additions]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: lyd-atomic-mystic.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: lyd-atomic-mystic.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   server-base:
     needs: prepare
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: server-base.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: server-base.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   server-additions:
     needs: [prepare, server-base]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: server-additions.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: server-additions.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   htpc-additions:
     needs: [prepare, lyd-additions]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: htpc-additions.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: htpc-additions.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   nvidia-features:
     needs: prepare
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         recipe: [lyd-atomic-nvidia-feature.yml, lyd-atomic-nvidia-open-feature.yml]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: ${{ matrix.recipe }}
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: ${{ matrix.recipe }}
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   gaming-packages:
     needs: [prepare, nvidia-features]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: lyd-atomic-gaming-packages.yml
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: lyd-atomic-gaming-packages.yml
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   final-images:
     needs: [prepare, mystic-theme, server-additions, htpc-additions, nvidia-features, gaming-packages]
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         recipe: [lyd-atomic-workstation.yml, lyd-atomic-nvidia.yml, lyd-atomic-nvidia-open.yml, lyd-atomic-nvidia-gaming.yml, lyd-server.yml, lyd-atomic-htpc.yml]
-    uses: ./.github/workflows/build-image.yml
-    with:
-      recipe: ${{ matrix.recipe }}
-      version: ${{ needs.prepare.outputs.version }}
-      pr_event_number: ${{ github.event.number || 0 }}
-      push: ${{ github.event_name != 'pull_request' }}
-    secrets: inherit
+    steps:
+      - uses: ./.github/actions/build-image
+        with:
+          recipe: ${{ matrix.recipe }}
+          version: ${{ needs.prepare.outputs.version }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
 
   record-version:
     needs: [prepare, workstation-base, general-additions, lyd-additions, mystic-theme, server-base, server-additions, htpc-additions, nvidia-features, gaming-packages, final-images]

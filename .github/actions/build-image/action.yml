@@ -1,0 +1,56 @@
+name: Build a Lyd Atomic image
+description: Build and publish one BlueBuild recipe with the shared Lyd version and signing configuration.
+
+inputs:
+  recipe:
+    description: Recipe filename inside recipes/
+    required: true
+  version:
+    description: Shared Lyd Atomic version
+    required: true
+  pr_event_number:
+    description: Pull request number for preview tags
+    required: false
+    default: "0"
+  push:
+    description: Whether to publish the image
+    required: false
+    default: "true"
+  registry_token:
+    description: GHCR authentication token
+    required: true
+  registry_username:
+    description: GHCR username
+    required: true
+  cosign_private_key:
+    description: Cosign private key
+    required: false
+  cosign_public_key:
+    description: Cosign public key
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/checkout@v4
+    - name: Set image version
+      shell: bash
+      env:
+        LYD_ATOMIC_VERSION: ${{ inputs.version }}
+      run: |
+        mkdir -p files/system/etc
+        printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+    - name: Build and publish image
+      uses: blue-build/github-action@v1
+      with:
+        recipe: ${{ inputs.recipe }}
+        registry: ghcr.io
+        registry_namespace: lydiaperspective
+        registry_token: ${{ inputs.registry_token }}
+        registry_username: ${{ inputs.registry_username }}
+        cosign_private_key: ${{ inputs.cosign_private_key }}
+        cosign_public_key: ${{ inputs.cosign_public_key }}
+        pr_event_number: ${{ inputs.pr_event_number }}
+        push: ${{ inputs.push }}
+        maximize_build_space: true
+        build_opts: ${{ (inputs.cosign_private_key != '' && inputs.cosign_public_key != '') && '' || '--no-sign' }}
