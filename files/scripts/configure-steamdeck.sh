@@ -6,7 +6,7 @@ set -Eeuo pipefail
 # Do not reconfigure or disable those upstream components here.
 
 required_paths=(
-  /usr/share/wayland-sessions/gamescope-session.desktop
+  /usr/share/wayland-sessions/gamescope-session-ogui-steam.desktop
   /usr/bin/lydmanage
   /usr/bin/lydsetup
   /usr/bin/lyd-decky
