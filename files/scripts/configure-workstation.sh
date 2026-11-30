@@ -80,9 +80,9 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA
-Fedora Kinoite 45 base
-Minimal KDE Plasma workstation
-Proprietary NVIDIA 580.x driver and prebuilt kernel module
+Bazzite KDE base (proprietary NVIDIA drivers)
+KDE Plasma workstation with Lyd customizations
+Bazzite maintains the NVIDIA driver and kernel module
 Waterfox is provided as a Flathub Flatpak and is the default web browser.
 System image switching and updates are managed with lydmanage; see lydhelp.
 EOF
