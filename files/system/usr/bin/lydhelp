@@ -195,7 +195,9 @@ EOF
 manage) cat <<'EOF'
 LYD ATOMIC MANAGEMENT
   lydmanage switch workstation       Switch to the standard workstation
-  lydmanage switch nvidia-gaming    Switch to the NVIDIA gaming workstation
+  lydmanage switch nvidia          Switch to the NVIDIA proprietary workstation
+  lydmanage switch nvidia-open     Switch to the NVIDIA open-driver workstation
+  lydmanage switch nvidia-gaming   Switch to the NVIDIA gaming workstation
   lydmanage switch server           Switch to the headless server
   lydmanage switch IMAGE            Switch to a full OCI image reference
   lydmanage update                  Update the current bootc image
