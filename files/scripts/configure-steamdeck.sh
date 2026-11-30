@@ -39,6 +39,12 @@ if [[ ! -f "$SESSION_FILE" ]]; then
 fi
 
 SESSION_DIR=/usr/share/gamescope-session-plus/sessions.d
+SESSION_LAUNCHER=/usr/share/gamescope-session-plus/gamescope-session-plus
+if [[ ! -f "$SESSION_LAUNCHER" ]]; then
+  echo "Missing Gamescope Session Plus launcher: $SESSION_LAUNCHER" >&2
+  exit 1
+fi
+chmod +x "$SESSION_LAUNCHER"
 for session in steam ogui-steam; do
   if [[ ! -f "$SESSION_DIR/$session" ]]; then
     echo "Missing Gamescope session definition: $SESSION_DIR/$session" >&2
@@ -51,6 +57,10 @@ if [[ ! -f "$PLATFORM" ]]; then
   echo "Missing SteamOS Manager platform configuration: $PLATFORM" >&2
   exit 1
 fi
+
+# Bazzite adjusts SteamOS Manager's packaged helper paths for Fedora's
+# /usr/libexec layout before selecting Plasma as the return desktop.
+sed -i 's|/usr/lib/|/usr/libexec/|g' "$PLATFORM"
 
 # Tell SteamOS Manager that returning from Gaming Mode should return to Plasma.
 python3 - "$PLATFORM" <<'PY'
