@@ -1,50 +1,57 @@
 # Lyd Atomic
 
-A modular Fedora bootc / KDE Plasma operating system built with BlueBuild.
+A modular Fedora bootc / KDE Plasma operating system built with BlueBuild, using upstream Bazzite images as the foundation for desktop and handheld editions.
 
 ## Published images
 
-| Image | Purpose |
-|---|---|
-| `ghcr.io/lydiaperspective/lyd-atomic-minimal:latest` | Minimal KDE Plasma foundation with Breeze Dark, Discover, Flatpak and Lyd tools |
-| `ghcr.io/lydiaperspective/lyd-atomic-base:latest` | Shared KDE workstation base: Waterfox, SyncThingy, printing and scanning |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Shared workstation base with the proprietary NVIDIA 580 driver |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Shared workstation base with the current NVIDIA open kernel module driver |
-| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Final standard-graphics workstation with virtualization, development tools and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Final NVIDIA 580 gaming workstation with Steam, Sunshine, gaming launchers, virtualization, development tools and Mystical theme |
-| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Steam Deck edition built on the Lyd minimal KDE base, with automatic Steam Gaming Mode, Plasma desktop mode and Deck hardware integration |
-| `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
+| Image | Upstream base | Purpose |
+|---|---|---|
+| `ghcr.io/lydiaperspective/lyd-atomic-workstation:latest` | Bazzite KDE | Intel/AMD workstation with Lyd tools, Waterfox, Flatpaks, virtualization and Mystical theme |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Bazzite NVIDIA proprietary | NVIDIA workstation with Lyd customizations and Mystical theme |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Bazzite NVIDIA open | NVIDIA open kernel module workstation with Lyd customizations and Mystical theme |
+| `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with Steam, Sunshine, gaming launchers, virtualization and development tools |
+| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Bazzite Deck | Steam Deck Gaming Mode and Desktop Mode with Lyd tools, theme and integrations |
+| `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Fedora bootc | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
+| `ghcr.io/lydiaperspective/lyd-atomic-htpc:latest` | Fedora bootc | KDE Plasma Bigscreen living-room system |
 
-The minimal KDE base is independent of the workstation image. The Steam Deck image derives from that minimal base and adds the Gamescope Steam session, Deck-specific hardware integration, firmware support, Bluetooth and Tailscale. The two workstation editions share their package and feature definitions. The standard edition derives from the single `lyd-atomic-base`; the NVIDIA gaming edition derives from the NVIDIA 580 base. The NVIDIA open image is also published as a driver-specific workstation base for users who need the newer open kernel module branch.
+The three desktop driver variants are built directly on their matching Bazzite KDE images. Lyd adds the terminal tools, system packages, default Flatpaks, Waterfox browser defaults, printing/scanning support, system integrations and Mystical theme. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds its gaming and virtualization features. The Steam Deck image builds directly on Bazzite Deck.
+
+The server image remains its own Fedora bootc build and does not inherit Bazzite or KDE components. The HTPC also remains on its existing Fedora bootc foundation.
+
+The previous `lyd-atomic-base` and `lyd-atomic-minimal` recipes are legacy foundations and are no longer part of the main desktop build pipeline.
 
 ## Modular build layout
 
 BlueBuild recipes use reusable files under `recipes/`:
 
-- `workstation-base.yml` — KDE applications, core utilities, printing/scanning, Waterfox, SyncThingy and shared system files.
+- `workstation-base.yml` — Lyd's common desktop packages, terminal utilities, Flatpaks, Waterfox, printing/scanning and shared system files.
 - `feature-virtualization.yml` — QEMU/KVM, libvirt, virt-manager and libvirt service.
-- `feature-development.yml` — Distrobox, Podman and Podman Compose. Zed can be installed per-user with its official installer.
+- `feature-development.yml` — Distrobox, Podman and Podman Compose.
 - `feature-steam.yml` — native Steam, Steam device support, GameMode, MangoHud, Gamescope and the Lyd Gamescope session.
-- `feature-gaming.yml` — Protontricks, ProtonPlus, Lutris and Heroic Flatpaks.
-- `feature-mystic.yml` — the pinned Mystical KDE theme and coordinated boot assets.
+- `feature-gaming.yml` — ProtonPlus, Lutris and Heroic Flatpaks.
+- `feature-mystic.yml` — pinned Mystical KDE theme and coordinated boot assets.
 
-These are reusable BlueBuild module fragments, not independently merged OCI images. OCI images have one parent image; the final recipes compose the reusable modules at build time. This keeps the build chain explicit and avoids fragile image-merging tricks.
+These are reusable BlueBuild module fragments, not independently merged OCI images. Each final image has one parent image; its Lyd additions are composed during the build.
 
 ## Desktop contents
 
-The shared workstation base includes KDE Plasma and common KDE applications, Discover/Flatpak integration, FUSE 2 and FUSE 3 support for AppImages, Breeze icons, Waterfox, SyncThingy, CUPS, SANE, AirScan, IPP-over-USB, Avahi and Skanpage. CUPS and Avahi are enabled by default.
+The shared Lyd desktop layer adds Git, GitHub CLI, Android platform tools, Tailscale, terminal utilities, Distrobox/Podman, Waterfox and the existing system Flatpaks. Waterfox is configured as the default web browser. Tailscale is installed but remains disabled by default.
 
-The complete workstation adds virtualization, development packages and the Mystical theme. The NVIDIA gaming workstation adds those same features plus the NVIDIA 580 driver, native Steam, GameMode, MangoHud, Gamescope, Sunshine, Protontricks, ProtonPlus, Lutris and Heroic.
+The Mystical theme is applied to the standard, proprietary NVIDIA and NVIDIA open desktop images. The NVIDIA gaming image inherits the theme from its Lyd NVIDIA parent.
+
+Bazzite brings its own preinstalled applications and gaming components. This refactor intentionally keeps the upstream defaults for now. Unwanted RPM packages and Flatpaks can be explicitly removed in a later cleanup after the desired application set has been tested.
 
 ## Server
 
-The server image is independent of the KDE workstation chain. It includes rootless-container tooling, Cockpit, SSH, firewalld and KVM/libvirt. Cockpit is enabled on TCP 9090; SSH is enabled on TCP 22. Container-published ports are not opened automatically.
+The server image is independent of the KDE desktop chain. Its Fedora bootc recipe remains unchanged and includes rootless-container tooling, Cockpit, SSH, firewalld and KVM/libvirt. Cockpit is enabled on TCP 9090; SSH is enabled on TCP 22. Container-published ports are not opened automatically.
 
 ## Build and installer
 
-Pushes to `main` build the reusable workstation and minimal KDE bases first, then build the driver/server images and final editions. The Steam Deck image is built from the minimal KDE base. Pull requests build the base and component recipes for validation. See [docs/BUILDING.md](docs/BUILDING.md) for local build commands and CI details.
+The regular GitHub Actions workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images. It then builds the NVIDIA gaming image after its Lyd NVIDIA parent has been published. The Steam Deck image has a dedicated workflow and is also included in the manual all-images-and-ISO workflow.
 
 The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
+
+See [docs/BUILDING.md](docs/BUILDING.md) for build commands and CI details.
 
 ## Management commands
 
