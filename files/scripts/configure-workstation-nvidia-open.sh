@@ -36,7 +36,7 @@ done
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA Open
-Fedora Kinoite with RPM Fusion NVIDIA open kernel modules
+Fedora Kinoite with BlueBuild's signed NVIDIA open kernel module driver stack
 KDE Plasma workstation with Lyd customizations
 Waterfox is provided as a Flathub Flatpak and is the default browser.
 EOF
