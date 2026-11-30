@@ -50,7 +50,7 @@ The NVIDIA driver feature images use their corresponding Fedora Kinoite NVIDIA p
 
 ## Preserved functionality
 
-- Unified Anaconda installer ISO with edition selection for Workstation, NVIDIA Gaming, Server, HTPC and Steam Deck.
+- Unified Anaconda installer ISO with edition selection for Workstation, NVIDIA Workstation (proprietary and open), NVIDIA Gaming, Server, HTPC and Steam Deck.
 - Minimal KDE live ISO foundation, live Wi-Fi support and direct KDE login.
 - Live ISO does not run Plasma Initial Setup or configure the installed hostname.
 - Installer hostname prompt, Btrfs default and existing installation flow.

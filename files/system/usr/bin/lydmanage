@@ -2,7 +2,7 @@
 # Lyd Atomic system and application management.
 set -Eeuo pipefail
 
-VERSION="1.5.8"
+VERSION="1.5.9"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydmanage as your regular user, not with sudo."; }
@@ -21,7 +21,11 @@ resolve_image() {
   case "$1" in
     workstation|standard)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest" ;;
-    nvidia-gaming|nvidia)
+    nvidia|nvidia-workstation)
+      printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest" ;;
+    nvidia-open|nvidia-open-workstation)
+      printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest" ;;
+    nvidia-gaming|gaming)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest" ;;
     server)
       printf '%s\n' "ghcr.io/lydiaperspective/lyd-atomic-server:latest" ;;

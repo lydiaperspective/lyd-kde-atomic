@@ -19,21 +19,31 @@ EDITIONS = {
         "KDE Workstation",
     ),
     "2": (
+        "nvidia",
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest",
+        "NVIDIA Workstation (Proprietary)",
+    ),
+    "3": (
+        "nvidia-open",
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest",
+        "NVIDIA Workstation (Open Driver)",
+    ),
+    "4": (
         "nvidia-gaming",
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest",
         "NVIDIA Gaming Workstation",
     ),
-    "3": (
+    "5": (
         "server",
         "ghcr.io/lydiaperspective/lyd-atomic-server:latest",
         "Server",
     ),
-    "4": (
+    "6": (
         "htpc",
         "ghcr.io/lydiaperspective/lyd-atomic-htpc:latest",
         "HTPC (Plasma Bigscreen)",
     ),
-    "5": (
+    "7": (
         "steamdeck",
         "ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest",
         "Steam Deck",
@@ -77,7 +87,7 @@ class LydAtomicEditionTUISpoke(NormalTUISpoke):
 
         self.window.add_with_separator(self._container)
         self.window.add_with_separator(TextWidget(
-            "Enter 1-5 to change the selection, then press c to continue."
+            "Enter 1-7 to change the selection, then press c to continue."
         ))
 
     def _select(self, selected):

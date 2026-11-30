@@ -12,6 +12,14 @@ EDITIONS = {
         "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest",
         "KDE Workstation",
     ),
+    "nvidia": (
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest",
+        "NVIDIA Workstation (Proprietary)",
+    ),
+    "nvidia-open": (
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest",
+        "NVIDIA Workstation (Open Driver)",
+    ),
     "nvidia-gaming": (
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest",
         "NVIDIA Gaming Workstation",

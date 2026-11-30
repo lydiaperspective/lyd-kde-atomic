@@ -22,7 +22,10 @@ Usage:
   lydhelp atomic          Understand bootc updates, image switching and rollbacks
   lydhelp manage          Manage Lyd Atomic images and system updates
   lydmanage update         Stage the latest operating-system image update
-  lydmanage switch IMAGE   Switch to another bootc image
+  lydmanage switch nvidia       Switch to the proprietary NVIDIA workstation
+  lydmanage switch nvidia-open  Switch to the NVIDIA open-driver workstation
+  lydmanage switch nvidia-gaming Switch to the NVIDIA gaming workstation
+  lydmanage switch IMAGE        Switch to another bootc image
   lydmanage status         Show current and staged deployments
   lydm                    Short alias for lydmanage
   lydsetup                Configure the system (see lydsetup --help)
@@ -195,7 +198,9 @@ EOF
 manage) cat <<'EOF'
 LYD ATOMIC MANAGEMENT
   lydmanage switch workstation       Switch to the standard workstation
-  lydmanage switch nvidia-gaming    Switch to the NVIDIA gaming workstation
+  lydmanage switch nvidia          Switch to the proprietary NVIDIA workstation
+  lydmanage switch nvidia-open     Switch to the NVIDIA open-driver workstation
+  lydmanage switch nvidia-gaming  Switch to the NVIDIA gaming workstation
   lydmanage switch server           Switch to the headless server
   lydmanage switch IMAGE            Switch to a full OCI image reference
   lydmanage update                  Update the current bootc image
