@@ -41,6 +41,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: lyd-atomic-base.yml
@@ -56,6 +57,7 @@ jobs:
     needs: [prepare, workstation-base]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: lyd-atomic-general.yml
@@ -71,6 +73,7 @@ jobs:
     needs: [prepare, general-additions]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: lyd-atomic-additions.yml
@@ -86,6 +89,7 @@ jobs:
     needs: [prepare, lyd-additions]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: lyd-atomic-mystic.yml
@@ -101,6 +105,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: server-base.yml
@@ -116,6 +121,7 @@ jobs:
     needs: [prepare, server-base]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: server-additions.yml
@@ -131,6 +137,7 @@ jobs:
     needs: [prepare, lyd-additions]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: htpc-additions.yml
@@ -150,6 +157,7 @@ jobs:
       matrix:
         recipe: [lyd-atomic-nvidia-feature.yml, lyd-atomic-nvidia-open-feature.yml]
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: ${{ matrix.recipe }}
@@ -165,6 +173,7 @@ jobs:
     needs: [prepare, nvidia-features]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: lyd-atomic-gaming-packages.yml
@@ -184,6 +193,7 @@ jobs:
       matrix:
         recipe: [lyd-atomic-workstation.yml, lyd-atomic-nvidia.yml, lyd-atomic-nvidia-open.yml, lyd-atomic-nvidia-gaming.yml, lyd-server.yml, lyd-atomic-htpc.yml]
     steps:
+      - uses: actions/checkout@v4
       - uses: ./.github/actions/build-image
         with:
           recipe: ${{ matrix.recipe }}
