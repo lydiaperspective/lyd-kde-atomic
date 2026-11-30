@@ -10,6 +10,7 @@ Fedora Kinoite
       └─ General Additions
           └─ Lyd Additions
               ├─ Mystical Theme ── Final Workstation
+              └─ HTPC Additions ── Final HTPC
 BlueBuild Fedora Kinoite NVIDIA (580.x)
   └─ Shared Workstation + General + Lyd modules
       └─ NVIDIA Proprietary Feature
@@ -25,10 +26,6 @@ Fedora bootc
   └─ Server Base
       └─ Server Lyd Additions ── Final Server
 
-Fedora bootc
-  └─ HTPC Base
-      └─ HTPC Additions
-          └─ HTPC Lyd Additions ── Final HTPC
 ```
 
 Reusable module fragments live in `recipes/`; they are included by image recipes with `from-file`. Published feature images are real OCI layers and can be independently pulled and inspected.
@@ -45,7 +42,7 @@ bluebuild build recipes/lyd-atomic-mystic.yml
 bluebuild build recipes/lyd-atomic-workstation.yml
 ```
 
-NVIDIA feature images use BlueBuild's matching Fedora Kinoite driver bases, then compose the same `workstation-base.yml`, `general-additions.yml` and `lyd-additions.yml` modules used by the standard workstation. The proprietary branch uses the 580.x driver line for older supported GPUs; the open-kernel-module branch is for compatible newer GPUs. Gaming Packages builds on the proprietary NVIDIA feature image. Server and HTPC use their own independent Fedora bootc chains.
+NVIDIA feature images use BlueBuild's matching Fedora Kinoite driver bases, then compose the same `workstation-base.yml`, `general-additions.yml` and `lyd-additions.yml` modules used by the standard workstation. The proprietary branch uses the 580.x driver line for older supported GPUs; the open-kernel-module branch is for compatible newer GPUs. Gaming Packages builds on the proprietary NVIDIA feature image. HTPC extends the shared Kinoite Lyd Additions layer; Server uses its own Fedora bootc chain.
 
 ## Image list
 
@@ -53,7 +50,6 @@ NVIDIA feature images use BlueBuild's matching Fedora Kinoite driver bases, then
 |---|---|
 | `lyd-atomic-base` | `quay.io/fedora-ostree-desktops/kinoite:45` |
 | `lyd-atomic-server-base` | `quay.io/fedora/fedora-bootc:45` |
-| `lyd-atomic-htpc-base` | `quay.io/fedora/fedora-bootc:45` |
 | `lyd-atomic-nvidia-feature` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia:latest` |
 | `lyd-atomic-nvidia-open-feature` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open:latest` |
 
@@ -69,7 +65,7 @@ The Server Base includes Cockpit, Cockpit addons, firewalld, SSH, Podman/Buildah
 
 ## HTPC behavior
 
-HTPC Base is Fedora bootc with the minimal KDE runtime. HTPC Additions adds Plasma Bigscreen, controller/media support and the system Flatpaks. HTPC Lyd Additions adds the management tools, Bigscreen autologin, Fcast receiver integration and the existing Sunday 3 AM update/reboot timer. It does not inherit the workstation or server image.
+HTPC extends the shared Kinoite Workstation Base → General Additions → Lyd Additions chain. HTPC Additions adds Plasma Bigscreen, controller/media support, Wi-Fi/Bluetooth, hardware acceleration, media Flatpaks, Bigscreen autologin, Fcast receiver integration and the existing Sunday 3 AM update/reboot timer.
 
 ## Unified live ISO
 
