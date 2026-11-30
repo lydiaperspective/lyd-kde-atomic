@@ -10,3 +10,14 @@ modules:
   - type: script
     scripts:
       - configure-workstation-nvidia-open.sh
+  - type: dnf
+    repos:
+      copr:
+        - ilyaz/LACT
+    install:
+      packages:
+        - lact
+  - type: systemd
+    system:
+      disabled:
+        - lactd.service
