@@ -20,11 +20,12 @@ modules:
     install:
       packages:
         - terra-release-extras
-  # Use SDDM as the one display manager, matching the Bazzite Deck setup.
+  # Use SDDM with Fedora's complete Plasma Wayland greeter configuration.
   - type: dnf
     install:
       packages:
         - sddm
+        - sddm-wayland-plasma
     remove:
       auto-remove: false
       packages:
