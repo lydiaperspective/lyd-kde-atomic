@@ -10,6 +10,7 @@ packages=(
   rom-properties
   virt-viewer
   gnome-disk-utility
+  lutris
 )
 installed=()
 for package in "${packages[@]}"; do
@@ -25,6 +26,7 @@ fi
 # workstation layer and remains the graphical software centre.
 if command -v flatpak >/dev/null 2>&1; then
   flatpak uninstall --system --noninteractive --assumeyes io.github.kolunmi.Bazaar >/dev/null 2>&1 || true
+  flatpak uninstall --system --noninteractive --assumeyes net.lutris.Lutris >/dev/null 2>&1 || true
 fi
 
 # Remove Bazzite-branded launchers and their support files.
