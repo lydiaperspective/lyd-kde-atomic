@@ -3,20 +3,13 @@ name: Build Lyd Atomic
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/build-unified-iso.yml", ".github/workflows/build-steamdeck.yml", "recipes/lyd-atomic-steamdeck-packages.yml", "installer/**", "recipes/lyd-atomic-steamdeck.yml", "files/steamdeck/**", "files/system/etc/modules-load.d/lyd-steam-input.conf", "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules", "files/scripts/configure-steamdeck.sh"]
+    paths-ignore: ["**.md", "docs/**", "VERSION", ".github/workflows/build-unified-iso.yml", "installer/**"]
   pull_request:
     branches: [main]
     paths-ignore:
       - "**.md"
       - "docs/**"
       - "installer/**"
-      - ".github/workflows/build-steamdeck.yml"
-      - "recipes/lyd-atomic-steamdeck-packages.yml"
-      - "recipes/lyd-atomic-steamdeck.yml"
-      - "files/steamdeck/**"
-      - "files/scripts/configure-steamdeck.sh"
-      - "files/system/etc/modules-load.d/lyd-steam-input.conf"
-      - "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules"
       - ".github/workflows/build-unified-iso.yml"
   workflow_dispatch:
 
@@ -92,6 +85,33 @@ jobs:
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
+  build-steamdeck:
+    name: Build Steam Deck image
+    needs: [prepare-version]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set image version
+        env:
+          LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
+        run: |
+          mkdir -p files/system/etc
+          printf '%s\\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+      - name: Build and publish Steam Deck image from Bazzite Deck
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-steamdeck.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
+          maximize_build_space: true
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
   build-nvidia-gaming:
     name: Build NVIDIA gaming image
     needs: [prepare-version, build-images]
@@ -122,7 +142,7 @@ jobs:
 
   record-successful-version:
     name: Record successful image version
-    needs: [prepare-version, build-images, build-nvidia-gaming]
+    needs: [prepare-version, build-images, build-nvidia-gaming, build-steamdeck]
     if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
