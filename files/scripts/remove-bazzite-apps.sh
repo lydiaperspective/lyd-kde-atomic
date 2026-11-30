@@ -12,6 +12,7 @@ packages=(
   virt-viewer
   gnome-disk-utility
   lutris
+  bazzite-portal
 )
 installed=()
 for package in "${packages[@]}"; do
@@ -34,6 +35,7 @@ fi
 rm -f \
   /usr/share/applications/bbrew.desktop \
   /usr/share/applications/bazzite-documentation.desktop \
+  /etc/skel/.config/autostart/bazzite-portal.desktop \
   /usr/share/applications/yafti-gtk.desktop \
   /usr/share/applications/yafti.desktop \
   /usr/bin/bbrew-helper \
