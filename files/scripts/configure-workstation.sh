@@ -5,7 +5,7 @@ set -Eeuo pipefail
 install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
-# The proprietary NVIDIA feature image owns the RPM Fusion driver stack.
+# BlueBuild's proprietary NVIDIA base installs the signed 580.x driver stack.
 rpm -q nvidia-driver >/dev/null 2>&1 || {
   echo "The proprietary NVIDIA driver package is missing." >&2
   exit 1
@@ -37,7 +37,7 @@ done
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA
-Fedora Kinoite with RPM Fusion proprietary NVIDIA drivers
+Fedora Kinoite with BlueBuild's signed proprietary NVIDIA 580.x driver stack
 KDE Plasma workstation with Lyd customizations
 Waterfox is provided as a Flathub Flatpak and is the default browser.
 System image switching and updates are managed with lydmanage; see lydhelp.
