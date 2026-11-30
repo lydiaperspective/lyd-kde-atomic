@@ -1,9 +1,9 @@
 ---
-# Shared KDE workstation layer used by all KDE desktop driver images.
+# Shared Lyd desktop layer for all Bazzite KDE desktop driver variants.
+# Keep this list focused on Lyd additions; Bazzite supplies the KDE/gaming base.
 modules:
   - type: dnf
     repos:
-      nonfree: rpmfusion
       copr:
         - codifryed/CoolerControl
     install:
@@ -70,10 +70,6 @@ modules:
         - coolercontrold
         - liquidctl
         - lm_sensors
-    remove:
-      packages:
-        - firefox
-        - firefox-langpacks
   - type: script
     scripts:
       - patch-distrobox-ro-rslave.sh
