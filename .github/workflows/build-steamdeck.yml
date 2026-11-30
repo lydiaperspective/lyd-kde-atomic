@@ -11,7 +11,7 @@ on:
       - "files/system/etc/profile.d/lyd-banner.sh"
       - "files/system/etc/lyd-atomic-version"
       - "files/steamdeck/**"
-      - "files/scripts/configure-steamdeck.sh"
+      - "files/scripts/configure-steamdeck.sh"\n      - "files/scripts/install-lyd-tools.sh"\n      - "files/scripts/install-mystical-theme.sh"\n      - "files/system/usr/bin/**"\n      - "files/system/usr/lib/systemd/system/lyd-systemd-daemon-reload.service"\n      - "files/system/etc/profile.d/lyd-banner.sh"\n      - "files/system/etc/lyd-atomic-version"
   pull_request:
     branches: [main]
     paths:
