@@ -1,12 +1,7 @@
 ---
+# Bazzite already provides Steam and steam-devices. Keep only Lyd's
+# Steam-related configuration here; do not install another Steam package.
 modules:
-  # The shared Bazzite workstation base removes Steam; gaming editions add it
-  # back here so regular workstation images remain free of Steam.
-  - type: dnf
-    install:
-      packages:
-        - steam
-        - steam-devices
   - type: files
     files:
       - source: steam
