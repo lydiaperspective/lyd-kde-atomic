@@ -19,30 +19,8 @@ permissions:
   id-token: write
 
 jobs:
-  build-minimal:
-    name: Build KDE Minimal live desktop base
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Build and publish KDE Minimal
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-minimal.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
   iso:
     name: Build KDE live ISO
-    needs: build-minimal
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
