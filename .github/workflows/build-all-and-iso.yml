@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-all-and-iso-${{ github.ref }}
+  group: build-all-and-iso-\${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -13,42 +13,8 @@ permissions:
   id-token: write
 
 jobs:
-  build-components:
-    name: Build ${{ matrix.flavour }} component image
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - flavour: base
-            recipe: lyd-atomic-base.yml
-          - flavour: minimal
-            recipe: lyd-atomic-minimal.yml
-          - flavour: nvidia
-            recipe: lyd-atomic-nvidia.yml
-          - flavour: nvidia-open
-            recipe: lyd-atomic-nvidia-open.yml
-          - flavour: server
-            recipe: lyd-server.yml
-    steps:
-      - name: Build and publish ${{ matrix.flavour }} component
-        uses: blue-build/github-action@v1
-        with:
-          recipe: ${{ matrix.recipe }}
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-  build-final:
-    name: Build final ${{ matrix.flavour }} image
-    needs: build-components
+  build-images:
+    name: Build \${{ matrix.flavour }} image
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -56,29 +22,55 @@ jobs:
         include:
           - flavour: workstation
             recipe: lyd-atomic-workstation.yml
-          - flavour: nvidia-gaming
-            recipe: lyd-atomic-nvidia-gaming.yml
+          - flavour: nvidia
+            recipe: lyd-atomic-nvidia.yml
+          - flavour: nvidia-open
+            recipe: lyd-atomic-nvidia-open.yml
+          - flavour: server
+            recipe: lyd-server.yml
+          - flavour: htpc
+            recipe: lyd-atomic-htpc.yml
           - flavour: steamdeck
             recipe: lyd-atomic-steamdeck.yml
     steps:
-      - name: Build and publish ${{ matrix.flavour }}
+      - name: Build and publish \${{ matrix.flavour }}
         uses: blue-build/github-action@v1
         with:
-          recipe: ${{ matrix.recipe }}
+          recipe: \${{ matrix.recipe }}
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          registry_token: \${{ secrets.GITHUB_TOKEN }}
+          registry_username: \${{ github.actor }}
+          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
           pr_event_number: 0
           push: true
           maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+
+  build-nvidia-gaming:
+    name: Build NVIDIA gaming image
+    needs: build-images
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Build and publish NVIDIA gaming
+        uses: blue-build/github-action@v1
+        with:
+          recipe: lyd-atomic-nvidia-gaming.yml
+          registry: ghcr.io
+          registry_namespace: lydiaperspective
+          registry_token: \${{ secrets.GITHUB_TOKEN }}
+          registry_username: \${{ github.actor }}
+          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: 0
+          push: true
+          maximize_build_space: true
+          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
   iso:
     name: Build and release KDE live installer ISO
-    needs: [build-components, build-final]
+    needs: [build-images, build-nvidia-gaming]
     runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
@@ -91,18 +83,18 @@ jobs:
 
       - name: Login to GHCR
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "\${{ github.actor }}" --password-stdin
 
       - name: Build KDE Minimal live ISO
         run: bash installer/build-live-iso.sh output
 
       - name: Publish live ISO to GitHub Releases
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_SHA: ${{ github.sha }}
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          GITHUB_RUN_ID: \${{ github.run_id }}
+          GITHUB_SHA: \${{ github.sha }}
         run: |
           set -Eeuo pipefail
           sudo chown -R "$(id -u):$(id -g)" output
