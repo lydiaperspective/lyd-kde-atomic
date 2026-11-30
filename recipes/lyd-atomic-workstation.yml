@@ -1,9 +1,15 @@
 ---
 name: lyd-atomic-workstation
-description: Complete KDE workstation with virtualization, development tools and the Mystical theme.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-base
-image-version: "latest"
+description: Lyd KDE workstation based directly on Bazzite with Lyd tools, applications, virtualization and the Mystical theme.
+base-image: ghcr.io/ublue-os/bazzite
+image-version: "stable"
 modules:
+  - from-file: workstation-base.yml
+  - type: script
+    scripts:
+      - install-lyd-tools.sh
+      - configure-workstation-intel.sh
+      - enable-bib-repositories.sh
   - from-file: feature-virtualization.yml
   - from-file: feature-development.yml
   - from-file: feature-mystic.yml
