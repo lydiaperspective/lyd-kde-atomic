@@ -29,134 +29,120 @@ jobs:
       - id: version
         run: |
           current="$(tr -d '[:space:]' < VERSION)"
+          if [[ ! "$current" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            echo "VERSION must contain a semantic version (MAJOR.MINOR.PATCH)." >&2
+            exit 1
+          fi
           IFS=. read -r major minor patch <<< "$current"
           echo "value=$major.$minor.$((patch + 1))" >> "$GITHUB_OUTPUT"
 
   workstation-base:
     needs: prepare
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with: &build
-          recipe: lyd-atomic-base.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: lyd-atomic-base.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   general-additions:
     needs: [prepare, workstation-base]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: lyd-atomic-general.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: lyd-atomic-general.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   lyd-additions:
     needs: [prepare, general-additions]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: lyd-atomic-additions.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: lyd-atomic-additions.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   mystic-theme:
     needs: [prepare, lyd-additions]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: lyd-atomic-mystic.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: lyd-atomic-mystic.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   server-base:
     needs: prepare
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: server-base.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: server-base.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   server-additions:
     needs: [prepare, server-base]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: server-additions.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: server-additions.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   htpc-additions:
     needs: [prepare, lyd-additions]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: htpc-additions.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: htpc-additions.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   nvidia-features:
     needs: prepare
-    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         recipe: [lyd-atomic-nvidia-feature.yml, lyd-atomic-nvidia-open-feature.yml]
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: "${{ matrix.recipe }}"
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: ${{ matrix.recipe }}
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   gaming-packages:
     needs: [prepare, nvidia-features]
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: lyd-atomic-gaming-packages.yml
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: lyd-atomic-gaming-packages.yml
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   final-images:
     needs: [prepare, mystic-theme, server-additions, htpc-additions, nvidia-features, gaming-packages]
-    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         recipe: [lyd-atomic-workstation.yml, lyd-atomic-nvidia.yml, lyd-atomic-nvidia-open.yml, lyd-atomic-nvidia-gaming.yml, lyd-server.yml, lyd-atomic-htpc.yml]
-    steps:
-      - uses: actions/checkout@v4
-      - run: mkdir -p files/system/etc && echo "${{ needs.prepare.outputs.version }}" > files/system/etc/lyd-atomic-version
-      - uses: blue-build/github-action@v1
-        with:
-          <<: *build
-          recipe: "${{ matrix.recipe }}"
+    uses: ./.github/workflows/build-image.yml
+    with:
+      recipe: ${{ matrix.recipe }}
+      version: ${{ needs.prepare.outputs.version }}
+      pr_event_number: ${{ github.event.number || 0 }}
+      push: ${{ github.event_name != 'pull_request' }}
+    secrets: inherit
 
   record-version:
     needs: [prepare, workstation-base, general-additions, lyd-additions, mystic-theme, server-base, server-additions, htpc-additions, nvidia-features, gaming-packages, final-images]
@@ -164,10 +150,13 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Record successful image version
+        env:
+          LYD_ATOMIC_VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          echo "${{ needs.prepare.outputs.version }}" > VERSION
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > VERSION
           git add VERSION
           git commit -m "chore: record successful Lyd Atomic build"
           git push
