@@ -65,9 +65,6 @@ modules:
       - remove-bazzite-apps.sh
       - remove-workstation-steam.sh
       - patch-distrobox-ro-rslave.sh
-  - type: script
-    scripts:
-      - configure-coolercontrol-cleanup.sh
   - type: default-flatpaks
     configurations:
       - scope: system
