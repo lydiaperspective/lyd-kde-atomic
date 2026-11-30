@@ -10,9 +10,11 @@ modules:
     install:
       packages:
         - plasma-bigscreen
+        - plasma-bigscreen-wayland
         - bluez-tools
         - steam-devices
         - evtest
+        - libva-intel-driver
         - libva-utils
         - mesa-dri-drivers
         - ffmpeg-free
