@@ -19,8 +19,8 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use
 | `lyd-atomic-general` | Workstation Base | Solaar, Distrobox, Podman, virt-manager/QEMU/KVM, Discover Flatpak-only / PackageKit fix and Distrobox mount fix |
 | `lyd-atomic-additions` | General Additions | `lydsetup`, `lydmanage`, `lydhelp`, `lydm`, Lyd system configuration, bootc update integration and systemd daemon reload |
 | `lyd-atomic-mystic` | Lyd Additions | Mystical KDE, SDDM, GRUB and Plymouth theme |
-| `lyd-atomic-nvidia-feature` | Lyd Additions | Proprietary NVIDIA driver stack and utilities |
-| `lyd-atomic-nvidia-open-feature` | Lyd Additions | NVIDIA open kernel module driver stack and utilities |
+| `lyd-atomic-nvidia-feature` | BlueBuild Fedora Kinoite NVIDIA (580.x) base | Proprietary NVIDIA driver foundation with the shared workstation, general and Lyd modules |
+| `lyd-atomic-nvidia-open-feature` | BlueBuild Fedora Kinoite NVIDIA Open base | Open kernel module driver foundation with the shared workstation, general and Lyd modules |
 | `lyd-atomic-gaming-packages` | Proprietary NVIDIA Feature | Native Steam, steam-devices, GameMode, MangoHud, Gamescope, Proton tools, Heroic, Lutris and Sunshine |
 | `lyd-atomic-server-additions` | Server Base | Lyd commands, Tailscale, server storage initialization, rootless Podman linger and weekly update management |
 | `lyd-atomic-htpc-additions` | HTPC Base | Plasma Bigscreen, media support, controllers, hardware acceleration and media Flatpaks |
@@ -31,13 +31,13 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use
 | Final image | Composition |
 |---|---|
 | `lyd-atomic-workstation` | Workstation Base → General Additions → Lyd Additions → Mystical Theme |
-| `lyd-atomic-nvidia` | Workstation chain → NVIDIA Proprietary Feature → Mystical Theme |
-| `lyd-atomic-nvidia-open` | Workstation chain → NVIDIA Open Feature → Mystical Theme |
-| `lyd-atomic-nvidia-gaming` | Workstation chain → NVIDIA Proprietary Feature → Gaming Packages → Mystical Theme |
+| `lyd-atomic-nvidia` | NVIDIA Proprietary Feature → Mystical Theme |
+| `lyd-atomic-nvidia-open` | NVIDIA Open Feature → Mystical Theme |
+| `lyd-atomic-nvidia-gaming` | NVIDIA Proprietary Feature → Gaming Packages → Mystical Theme |
 | `lyd-atomic-server` | Server Base → Server Lyd Additions |
 | `lyd-atomic-htpc` | HTPC Base → HTPC Additions → HTPC Lyd Additions |
 
-OCI images have one parent, so each published feature image is a sequential layer. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
+OCI images have one parent. The NVIDIA driver-specific feature images therefore start from BlueBuild's matching Fedora Kinoite driver bases and recompose the same shared workstation/general/Lyd modules. The standard workstation uses the separate Lyd Kinoite base chain. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
 
 ## Desktop defaults
 
@@ -62,6 +62,8 @@ HTPC remains a Fedora bootc appliance, not a Kinoite derivative. It boots into P
 ## Installer and live ISO
 
 The unified KDE live ISO remains separate from the installable images and continues to use the lightweight KDE Minimal live base. It provides the Anaconda edition selector, user creation, hostname configuration, Wi-Fi support and direct KDE live-session login without Plasma Initial Setup.
+
+The proprietary NVIDIA feature uses BlueBuild's 580.x driver base for older supported GPUs; the NVIDIA Open feature uses the newer open-kernel-module base and is intended for compatible newer GPUs. The open kernel module does not support older Pascal-generation cards such as the GTX 1060.
 
 The edition selector includes:
 - KDE Workstation (Intel/AMD)
