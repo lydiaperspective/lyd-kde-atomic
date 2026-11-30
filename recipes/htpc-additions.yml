@@ -14,7 +14,7 @@ modules:
         - bluez-tools
         - steam-devices
         - evtest
-        - libva-intel-driver
+        - libva-intel-media-driver
         - libva-utils
         - mesa-dri-drivers
         - ffmpeg-free
