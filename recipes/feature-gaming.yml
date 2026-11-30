@@ -12,3 +12,4 @@ modules:
           - com.vysp3r.ProtonPlus
           - net.lutris.Lutris
           - com.heroicgameslauncher.hgl
+          - dev.lizardbyte.app.Sunshine
