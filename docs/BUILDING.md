@@ -11,7 +11,7 @@ The desktop editions now use the official Bazzite KDE images as their foundation
 | `lyd-atomic-nvidia-open` | `ghcr.io/ublue-os/bazzite-nvidia-open:stable` | NVIDIA open kernel module branch |
 | `lyd-atomic-steamdeck` | `ghcr.io/ublue-os/bazzite-deck:stable` | Steam Deck Gaming Mode and Desktop Mode |
 
-The NVIDIA gaming edition derives from the Lyd NVIDIA image and adds Steam, GameMode, MangoHud, Gamescope, Sunshine, gaming launchers, virtualization and development tools. The Steam Deck has its own dedicated build workflow and stays based directly on Bazzite Deck.
+The NVIDIA gaming edition derives from the Lyd NVIDIA image and adds its gaming, virtualization and development features. The Steam Deck image is built directly from Bazzite Deck and receives only Lyd-specific customizations.
 
 The server is deliberately separate: `recipes/lyd-server.yml` continues to build from `quay.io/fedora/fedora-bootc:45` with its existing packages, configuration and services. The HTPC also remains on its existing Fedora bootc foundation.
 
@@ -107,9 +107,9 @@ The HTPC continues to use its existing Fedora bootc recipe, Plasma Bigscreen con
 
 ## GitHub Actions
 
-The regular workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images in parallel. It then builds NVIDIA gaming after the Lyd NVIDIA parent has been published. Pull requests validate the independent image recipes; the NVIDIA gaming child image is built on pushes because its parent must already be available in GHCR.
+The regular workflow builds the workstation, NVIDIA, NVIDIA open, server, HTPC and Steam Deck images in parallel. The Steam Deck job uses the same calculated image version as the other images and builds from `ghcr.io/ublue-os/bazzite-deck:stable`. It then builds NVIDIA gaming after the Lyd NVIDIA parent has been published. Pull requests validate the independent image recipes; the NVIDIA gaming child image is built on pushes because its parent must already be available in GHCR. The dedicated Steam Deck workflow has been retired so Steam Deck builds are part of the same versioned image pipeline.
 
-**Build all images and KDE live ISO** builds the workstation, NVIDIA, NVIDIA open, server, HTPC and Steam Deck images, then NVIDIA gaming, and finally creates the installer ISO. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts an already-published image to a single-edition ISO.
+**Build all images and KDE live ISO** builds the same image set as the regular image workflow, then creates the installer ISO. **Build unified installer ISO** builds the Anaconda installer ISO with the edition selector. **Build installable ISO** converts an already-published image to a single-edition ISO.
 
 ## Unified installer ISO
 
