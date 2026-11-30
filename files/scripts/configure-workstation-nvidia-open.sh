@@ -5,8 +5,8 @@ set -Eeuo pipefail
 install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
-rpm -q akmod-nvidia-open >/dev/null 2>&1 || {
-  echo "The NVIDIA open kernel module package is missing." >&2
+rpm -q nvidia-driver >/dev/null 2>&1 || {
+  echo "The NVIDIA open driver package is missing." >&2
   exit 1
 }
 command -v nvidia-smi >/dev/null 2>&1 || {
