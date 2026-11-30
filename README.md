@@ -47,7 +47,7 @@ The server image is independent of the KDE desktop chain. Its Fedora bootc recip
 
 ## Build and installer
 
-The regular GitHub Actions workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images. It then builds the NVIDIA gaming image after its Lyd NVIDIA parent has been published. The Steam Deck image has a dedicated workflow and is also included in the manual all-images-and-ISO workflow.
+The regular GitHub Actions workflow builds the workstation, NVIDIA, NVIDIA open, server and HTPC images, plus the Steam Deck image based directly on Bazzite Deck. It then builds the NVIDIA gaming image after its Lyd NVIDIA parent has been published. All images share one version number and the successful version is recorded only after every image build completes.
 
 The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
 
