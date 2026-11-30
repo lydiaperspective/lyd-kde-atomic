@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Select the bootc image before starting Anaconda. The selected Kickstart
-# command is read from /etc/anaconda/interactive-defaults.ks.
+# commands are read from /etc/anaconda/interactive-defaults.ks.
 selection="$(kdialog --title "Install Lyd Atomic" --menu \
   "Choose which Lyd Atomic edition to install. An internet connection is required to download it." \
   workstation "KDE Workstation" \
@@ -24,7 +24,25 @@ case "$selection" in
   *) kdialog --error "Invalid edition selection."; exit 1 ;;
 esac
 
-printf 'bootc --source-imgref=registry:%s --target-imgref=%s\n' "$image" "$image" |
-  sudo tee /etc/anaconda/interactive-defaults.ks >/dev/null
+# Ask for the installed system's hostname before opening Anaconda. This is
+# written as a Kickstart network command, so it configures the target system
+# without changing the live ISO's hostname or network setup.
+while true; do
+  hostname="$(kdialog --title "Set computer name" --inputbox \
+    "Choose a hostname for the installed Lyd Atomic system. Use letters, numbers, and hyphens; start and end with a letter or number." \
+    "lyd-atomic")" || exit 0
+
+  if [[ "$hostname" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]]; then
+    break
+  fi
+
+  kdialog --title "Invalid hostname" --error \
+    "Enter 1-63 characters using only letters, numbers, and hyphens. The first and last character must be a letter or number."
+done
+
+sudo tee /etc/anaconda/interactive-defaults.ks >/dev/null <<EOF
+bootc --source-imgref=registry:$image --target-imgref=$image
+network --hostname=$hostname
+EOF
 
 exec liveinst
