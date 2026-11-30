@@ -1,7 +1,8 @@
 Lyd Atomic Steam Deck
-Base image: lyd-atomic-minimal (Fedora Kinoite 45)
-Boot session: Steam Gaming Mode (Gamescope)
-Desktop session: KDE Plasma (selected through SteamOS Manager)
-Deck hardware: Valve fan, power-button, audio, controller and firmware support
-Additional features: Decky Loader setup helper, Tailscale, Bluetooth and fwupd
-Management: lydmanage, lydsetup, lydm, lydhelp and lyd-decky
+Base image: ghcr.io/ublue-os/bazzite-deck:stable
+Gaming session: Bazzite Steam Gaming Mode (Gamescope)
+Desktop session: KDE Plasma (Bazzite)
+Hardware support: Bazzite Steam Deck hardware, controller, audio, fan, power and firmware stack
+Networking: Bazzite Tailscale integration (disabled by default)
+Lyd additions: Lyd management tools, version banner, image information and Decky helper
+Decky Loader: use 'ujust setup-decky install' or 'lyd-decky install'
