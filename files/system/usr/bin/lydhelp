@@ -25,7 +25,8 @@ Usage:
   lydmanage switch IMAGE   Switch to another bootc image
   lydmanage status         Show current and staged deployments
   lydm                    Short alias for lydmanage
-  lydsetup                Configure the system (see lydsetup --help)\n  lydsetup hostname       Set the system hostname
+  lydsetup                Configure the system (see lydsetup --help)
+  lydsetup hostname       Set the system hostname
   lydsetup firewall       List firewall subcommands and usage
   lydsetup tailscale      List Tailscale setup commands
   lydsetup sunshine       Enable or disable Sunshine streaming
