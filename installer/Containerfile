@@ -41,7 +41,7 @@ RUN dnf5 install -y \
 # Bazzite bootc images do not reliably provide that handoff, so expose the
 # account page in the installer and let users create their account before
 # the first reboot.
-RUN profile=/usr/share/anaconda/profile.d/fedora-kde.conf && \
+RUN profile=/etc/anaconda/profile.d/fedora-kde.conf && \
     test -f "$profile" && \
     grep -q 'UserSpoke' "$profile" && \
     grep -q 'anaconda-screen-accounts' "$profile" && \
