@@ -1,18 +1,12 @@
 ---
 name: lyd-atomic-nvidia-feature
-description: Proprietary NVIDIA driver feature layer for the Lyd Kinoite workstation.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
+description: Fedora Kinoite proprietary NVIDIA 580 driver foundation with the shared Lyd workstation configuration.
+base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia
 image-version: "latest"
 modules:
-  - type: dnf
-    repos:
-      nonfree: rpmfusion
-    install:
-      packages:
-        - akmod-nvidia
-        - xorg-x11-drv-nvidia-cuda
-        - nvidia-settings
-        - nvidia-modprobe
+  - from-file: workstation-base.yml
+  - from-file: general-additions.yml
+  - from-file: lyd-additions.yml
   - type: script
     scripts:
       - configure-workstation.sh
