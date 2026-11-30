@@ -12,7 +12,7 @@ install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 # Waterfox is provisioned as a system Flatpak and configured as the default browser.
-# The Kinoite base may also retain its Firefox RPM; it is not the default.
+# Bazzite may also include Firefox; Waterfox is configured as the default browser.
 # Verify the NVIDIA userspace driver is present and on the expected branch.
 # Do not use modinfo here: image builds do not have the host's booted kernel
 # module tree, so a valid prebuilt NVIDIA module may not be visible at build
@@ -36,8 +36,8 @@ text/html=net.waterfox.waterfox.desktop
 application/xhtml+xml=net.waterfox.waterfox.desktop
 EOF
 
-# Keep the base Firefox RPM installed, but hide its launcher in favour of
-# Waterfox. This avoids an rpm-ostree override against the Fedora base.
+# Keep any inherited Firefox RPM available, but hide its launcher in favour of
+# Waterfox. This avoids an rpm-ostree override against the immutable base image.
 install -d /usr/local/share/applications
 for desktop_file in firefox.desktop org.mozilla.firefox.desktop org.mozilla.firefox-rpm.desktop; do
   cat > "/usr/local/share/applications/$desktop_file" <<'DESKTOP'
