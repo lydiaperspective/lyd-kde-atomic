@@ -5,6 +5,8 @@ from pyanaconda.ui.gui.spokes import NormalSpoke
 from com_lyd_atomic_edition.bootc import set_bootc_image
 from com_lyd_atomic_edition.categories.lyd_atomic import LydAtomicCategory
 
+__all__ = ["LydAtomicEditionSpoke"]
+
 EDITIONS = {
     "workstation": (
         "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest",
@@ -63,10 +65,12 @@ class LydAtomicEditionSpoke(NormalSpoke):
         selected = next(
             (key for key, (image, _) in EDITIONS.items()
              if source in (image, "registry:" + image)),
-            "workstation",
+            None,
         )
+        # The Kickstart workstation image is only a safe fallback. Require
+        # the user to explicitly choose an edition in the installer.
         self._selector.set_active_id(selected)
-        self._edition = selected
+        self._edition = None
 
     def apply(self):
         self._edition = self._selector.get_active_id()
