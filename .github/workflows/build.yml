@@ -60,7 +60,7 @@ jobs:
             echo "Shell syntax OK: $file"
           done
       - name: Lint GitHub Actions workflows
-        uses: rhysd/actionlint@v1
+        uses: rhysd/actionlint@v1.7.7
 
   workstation-base:
     needs: prepare
