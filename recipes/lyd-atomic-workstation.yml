@@ -5,6 +5,11 @@ base-image: ghcr.io/ublue-os/bazzite
 image-version: "stable"
 modules:
   - from-file: workstation-base.yml
+  # The regular workstation intentionally omits Bazzite's Steam package.
+  # NVIDIA and gaming editions retain the Steam supplied by their Bazzite base.
+  - type: script
+    scripts:
+      - remove-workstation-steam.sh
   - type: script
     scripts:
       - install-lyd-tools.sh
