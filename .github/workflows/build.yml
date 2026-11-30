@@ -96,7 +96,7 @@ jobs:
           LYD_ATOMIC_VERSION: ${{ needs.prepare-version.outputs.version }}
         run: |
           mkdir -p files/system/etc
-          printf '%s\\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
+          printf '%s\n' "$LYD_ATOMIC_VERSION" > files/system/etc/lyd-atomic-version
       - name: Build and publish Steam Deck image from Bazzite Deck
         uses: blue-build/github-action@v1
         with:
