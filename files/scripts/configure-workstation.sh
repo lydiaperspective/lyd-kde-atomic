@@ -13,17 +13,19 @@ ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 # Waterfox is provisioned as a system Flatpak and configured as the default browser.
 # Bazzite may also include Firefox; Waterfox is configured as the default browser.
-# Verify the NVIDIA userspace driver is present and on the expected branch.
+# Bazzite owns the NVIDIA driver version and kernel module lifecycle.
+# Validate the userspace tools without pinning Lyd to a specific driver release.
 # Do not use modinfo here: image builds do not have the host's booted kernel
 # module tree, so a valid prebuilt NVIDIA module may not be visible at build
 # time. Kernel-module availability is a runtime/boot validation.
-NVIDIA_PACKAGE="$(rpm -q --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}' nvidia-driver)"
-echo "Detected NVIDIA driver package: $NVIDIA_PACKAGE"
-if [[ ! "$NVIDIA_PACKAGE" =~ ^nvidia-driver-580\. ]]; then
-  echo "Expected proprietary NVIDIA 580.x, found: $NVIDIA_PACKAGE" >&2
+rpm -q nvidia-driver >/dev/null 2>&1 || {
+  echo "The proprietary NVIDIA userspace driver package is missing from Bazzite." >&2
   exit 1
-fi
-command -v nvidia-smi >/dev/null 2>&1 || { echo "nvidia-smi is missing from the NVIDIA base image" >&2; exit 1; }
+}
+command -v nvidia-smi >/dev/null 2>&1 || {
+  echo "nvidia-smi is missing from the Bazzite NVIDIA base image" >&2
+  exit 1
+}
 
 systemctl enable lyd-swapfile.service
 
