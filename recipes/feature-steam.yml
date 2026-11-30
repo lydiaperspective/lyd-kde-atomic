@@ -1,6 +1,6 @@
 ---
 modules:
-  # Bazzite already provides Steam, Steam devices, GameMode, MangoHud and Gamescope.
+  # Bazzite already provides Steam, Steam devices, MangoHud and Gamescope.
   # Keep only Lyd's Steam-specific configuration overlay here.
   - type: files
     files:
