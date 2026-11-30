@@ -50,7 +50,10 @@ RUN install -d /etc/sddm.conf.d && \
     printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
     rm -f /etc/systemd/system/display-manager.service && \
-    systemctl enable sddm.service NetworkManager.service
+    systemctl enable sddm.service NetworkManager.service && \
+    ln -sfn /dev/null /etc/systemd/system/initial-setup.service && \
+    ln -sfn /dev/null /etc/systemd/system/initial-setup-graphical.service && \
+    ln -sfn /dev/null /etc/systemd/system/initial-setup-text.service
 
 # Add the Anaconda live installer to the application menu and desktop.
 RUN install -d -o liveuser -g liveuser /home/liveuser/Desktop && \
