@@ -49,17 +49,14 @@ class LydAtomicEditionTUISpoke(NormalTUISpoke):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.title = "Lyd Atomic Edition"
-        self._selected = "workstation"
+        self._selected = None
         self._container = None
 
     def setup(self, args=None):
         super().setup(args)
-        bootc_data = getattr(self.data, "bootc", None)
-        source = getattr(bootc_data, "sourceImgRef", "") if bootc_data else ""
-        for _, (key, image, _) in EDITIONS.items():
-            if source in (image, "registry:" + image):
-                self._selected = key
-                break
+        # The Kickstart workstation image is only a fallback. Require an
+        # explicit edition selection in the text installer too.
+        self._selected = None
         return True
 
     def refresh(self, args=None):
