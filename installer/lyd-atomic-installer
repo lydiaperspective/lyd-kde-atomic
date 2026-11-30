@@ -25,6 +25,6 @@ case "$selection" in
 esac
 
 printf 'bootc --source-imgref=registry:%s --target-imgref=%s\n' "$image" "$image" |
-  sudo tee /usr/share/anaconda/interactive-defaults.ks >/dev/null
+  sudo tee /etc/anaconda/interactive-defaults.ks >/dev/null
 
 exec liveinst
