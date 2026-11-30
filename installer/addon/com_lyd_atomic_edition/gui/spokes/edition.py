@@ -18,7 +18,7 @@ EDITIONS = {
     ),
     "nvidia-open": (
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest",
-        "KDE Workstation (NVIDIA Open)",
+        "KDE Workstation (NVIDIA Open, Turing+)",
     ),
     "nvidia-gaming": (
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest",
