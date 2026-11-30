@@ -47,7 +47,7 @@ jobs:
           recipe: lyd-atomic-base.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -63,7 +63,7 @@ jobs:
           recipe: lyd-atomic-general.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -79,7 +79,7 @@ jobs:
           recipe: lyd-atomic-additions.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -95,7 +95,7 @@ jobs:
           recipe: lyd-atomic-mystic.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -111,7 +111,7 @@ jobs:
           recipe: server-base.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -127,7 +127,7 @@ jobs:
           recipe: server-additions.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -143,7 +143,7 @@ jobs:
           recipe: htpc-additions.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -163,7 +163,7 @@ jobs:
           recipe: ${{ matrix.recipe }}
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -179,7 +179,7 @@ jobs:
           recipe: lyd-atomic-gaming-packages.yml
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
@@ -199,7 +199,7 @@ jobs:
           recipe: ${{ matrix.recipe }}
           version: ${{ needs.prepare.outputs.version }}
           pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
+          push: true
           registry_token: ${{ secrets.GITHUB_TOKEN }}
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}

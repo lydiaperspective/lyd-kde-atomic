@@ -32,6 +32,16 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Use pull request parent image tags
+      if: ${{ inputs.pr_event_number != '0' }}
+      shell: bash
+      env:
+        PR_EVENT_NUMBER: ${{ inputs.pr_event_number }}
+        RECIPE: ${{ inputs.recipe }}
+      run: |
+        # Parent images built earlier in this PR are published with pr-N tags.
+        # Use those tags for the dependency chain without touching latest.
+        sed -i -E "s/^(image-version:[[:space:]]*)\"latest\"/\\1\"pr-${PR_EVENT_NUMBER}\"/" "recipes/${RECIPE}"
     - name: Set image version
       shell: bash
       env:
