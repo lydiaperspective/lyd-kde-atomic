@@ -6,12 +6,12 @@ modules:
         - qemu-kvm
         - libvirt
         - libvirt-daemon-kvm
+        - libvirt-daemon-config-network
         - virt-install
         - virt-manager
         - edk2-ovmf
         - swtpm
         - dnsmasq
-        - libvirt-daemon-config-network
   - type: systemd
     system:
       enabled:

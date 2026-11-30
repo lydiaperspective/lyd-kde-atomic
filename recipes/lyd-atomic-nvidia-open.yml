@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-nvidia-open
-description: Final open NVIDIA Lyd KDE workstation with the Mystical theme.
+description: Final open NVIDIA Lyd KDE workstation.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-nvidia-open-feature
 image-version: "latest"
 modules:

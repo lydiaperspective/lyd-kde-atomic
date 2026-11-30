@@ -1,28 +1,12 @@
 ---
-# Shared workstation feature layer: hardware tools, containers, virtualization,
-# and the Flatpak-only Discover configuration.
 modules:
+  - from-file: feature-development.yml
+  - from-file: feature-virtualization.yml
   - type: dnf
     install:
       packages:
         - solaar
-        - distrobox
-        - podman
-        - podman-compose
-        - qemu-kvm
-        - libvirt
-        - libvirt-daemon-kvm
-        - libvirt-daemon-config-network
-        - virt-install
-        - virt-manager
-        - edk2-ovmf
-        - swtpm
-        - dnsmasq
   - type: script
     scripts:
       - configure-discover-flatpak-only.sh
       - patch-distrobox-ro-rslave.sh
-  - type: systemd
-    system:
-      enabled:
-        - libvirtd.service

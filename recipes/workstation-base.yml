@@ -1,5 +1,4 @@
 ---
-# Fedora Kinoite desktop foundation. Keep Lyd tools and optional features out.
 modules:
   - type: dnf
     repos:
@@ -11,13 +10,10 @@ modules:
         - kate
         - ark
         - okular
-        - kup-backup
-        - libdisplay-info
         - spectacle
         - kcalc
         - plasma-discover
         - plasma-discover-flatpak
-        - sddm-breeze
         - flatpak
         - git
         - gh
@@ -26,36 +22,23 @@ modules:
         - wget
         - jq
         - python3
-        - python3-pip
         - bash-completion
         - fastfetch
         - btrfs-progs
-        - util-linux
         - grub2-tools
         - grub2-tools-extra
         - plymouth
         - plymouth-plugin-script
-        - plymouth-scripts
         - librsvg2-tools
         - xcursorgen
         - aurorae
         - breeze-icon-theme
         - hicolor-icon-theme
-        - gtk-update-icon-cache
-        - fuse
-        - fuse-libs
-        - fuse3
-        - fuse3-libs
-        - xorg-x11-server-Xwayland
-        - xdg-desktop-portal
-        - xdg-desktop-portal-kde
         - cups
         - sane-backends
-        - sane-backends-drivers-scanners
         - sane-airscan
         - ipp-usb
         - avahi
-        - firewalld
         - samba
         - nfs-utils
     remove:

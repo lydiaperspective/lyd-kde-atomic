@@ -1,7 +1,7 @@
 ---
 name: lyd-atomic-htpc-additions
-description: Plasma Bigscreen, living-room hardware support and media applications.
-base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
+description: Plasma Bigscreen, living-room networking, media playback and hardware support.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-htpc-base
 image-version: "latest"
 modules:
   - type: dnf
@@ -10,41 +10,9 @@ modules:
     install:
       packages:
         - plasma-bigscreen
-        - plasma-bigscreen-wayland
-        - plasma-workspace-wayland
-        - plasma-nm
-        - sddm
-        - NetworkManager
-        - NetworkManager-wifi
-        - wpa_supplicant
-        - wireless-regdb
-        - iw
-        - rfkill
-        - linux-firmware
-        - atheros-firmware
-        - brcmfmac-firmware
-        - iwlbluetooth-firmware
-        - iwlegacy-firmware
-        - iwlwifi-mld-firmware
-        - libertas-firmware
-        - mediatek-firmware
-        - mt7xxx-firmware
-        - nxpwireless-firmware
-        - realtek-firmware
-        - tiwilink-firmware
-        - iwlwifi-mvm-firmware
-        - iwlwifi-dvm-firmware
-        - pipewire
-        - pipewire-alsa
-        - pipewire-pulseaudio
-        - wireplumber
-        - bluez
-        - bluez-obexd
-        - bluedevil
         - bluez-tools
         - steam-devices
         - evtest
-        - libva-intel-driver
         - libva-utils
         - mesa-dri-drivers
         - ffmpeg-free
@@ -65,6 +33,3 @@ modules:
           - com.spotify.Client
           - app.grayjay.Grayjay
           - org.fcast.Receiver
-  - type: script
-    scripts:
-      - configure-htpc.sh

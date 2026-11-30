@@ -18,6 +18,7 @@ jobs:
     secrets: inherit
 
   iso:
+    name: Build and release KDE live installer ISO
     needs: build-images
     runs-on: ubuntu-24.04
     steps:

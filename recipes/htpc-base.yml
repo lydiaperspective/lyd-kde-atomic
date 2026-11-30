@@ -1,0 +1,48 @@
+---
+name: lyd-atomic-htpc-base
+description: Fedora bootc base with a minimal KDE Plasma desktop runtime for the HTPC.
+base-image: quay.io/fedora/fedora-bootc
+image-version: "45"
+modules:
+  - type: dnf
+    repos:
+      nonfree: rpmfusion
+    install:
+      packages:
+        - plasma-desktop
+        - plasma-workspace
+        - plasma-workspace-wayland
+        - plasma-nm
+        - plasma-pa
+        - plasma-discover
+        - plasma-discover-flatpak
+        - sddm
+        - sddm-breeze
+        - NetworkManager
+        - NetworkManager-wifi
+        - wpa_supplicant
+        - wireless-regdb
+        - iw
+        - rfkill
+        - linux-firmware
+        - pipewire
+        - pipewire-alsa
+        - pipewire-pulseaudio
+        - wireplumber
+        - bluez
+        - bluez-obexd
+        - bluedevil
+        - flatpak
+        - dolphin
+        - konsole
+        - git
+        - curl
+        - wget
+        - jq
+        - btrfs-progs
+        - xorg-x11-server-Xwayland
+  - type: systemd
+    system:
+      enabled:
+        - NetworkManager.service
+        - sddm.service

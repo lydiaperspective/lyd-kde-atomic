@@ -1,5 +1,5 @@
 ---
 name: lyd-atomic-workstation
-description: Final Fedora Kinoite Lyd KDE workstation with general and Lyd additions.
+description: Final Lyd KDE workstation with general, Lyd and Mystical theme additions.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-mystic
 image-version: "latest"

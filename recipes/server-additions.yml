@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-server-additions
-description: Lyd management commands, server storage initialization and bootc update integration.
+description: Lyd server commands, storage initialization, Tailscale and bootc update integration.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-server-base
 image-version: "latest"
 modules:
@@ -12,7 +12,13 @@ modules:
     scripts:
       - install-lyd-tools.sh
       - enable-bib-repositories.sh
-      - configure-server-lyd.sh
+  - type: dnf
+    install:
+      packages:
+        - tailscale
+  - type: script
+    scripts:
+      - configure-server.sh
   - type: systemd
     system:
       enabled:

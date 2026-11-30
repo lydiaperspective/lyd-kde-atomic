@@ -10,7 +10,15 @@ __all__ = ["LydAtomicEditionSpoke"]
 EDITIONS = {
     "workstation": (
         "ghcr.io/lydiaperspective/lyd-atomic-workstation:latest",
-        "KDE Workstation",
+        "KDE Workstation (Intel / AMD)",
+    ),
+    "nvidia": (
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest",
+        "KDE Workstation (NVIDIA Proprietary)",
+    ),
+    "nvidia-open": (
+        "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest",
+        "KDE Workstation (NVIDIA Open)",
     ),
     "nvidia-gaming": (
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest",
@@ -18,7 +26,7 @@ EDITIONS = {
     ),
     "steamdeck": (
         "ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest",
-        "Steam Deck",
+        "Steam Deck (existing image; builds paused)",
     ),
     "server": (
         "ghcr.io/lydiaperspective/lyd-atomic-server:latest",
@@ -60,8 +68,6 @@ class LydAtomicEditionSpoke(NormalSpoke):
         set_bootc_image(self.data, EDITIONS[selected][0], self.payload)
 
     def refresh(self):
-        # Do not preselect the Kickstart workstation fallback. The user
-        # must explicitly choose one of the available editions.
         self._selector.set_active_id(None)
         self._edition = None
 
@@ -75,7 +81,6 @@ class LydAtomicEditionSpoke(NormalSpoke):
         pass
 
     def on_info_bar_clicked(self, *args):
-        """Handle the standard Anaconda spoke info-bar signal."""
         return
 
     @property

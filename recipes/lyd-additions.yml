@@ -1,5 +1,4 @@
 ---
-# Shared workstation Lyd integration layer.
 modules:
   - type: files
     files:

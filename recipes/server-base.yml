@@ -46,9 +46,7 @@ modules:
         - tmux
         - vim-enhanced
         - nano
-        - tailscale
         - distrobox
-        - liquidctl
         - lm_sensors
   - type: script
     scripts:

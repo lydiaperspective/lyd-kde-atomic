@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-general
-description: Shared Lyd workstation feature layer with hardware utilities, Distrobox, virtualization and Flatpak-only Discover.
+description: Shared workstation feature layer with Solaar, Distrobox, virtualization and Discover fix.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-base
 image-version: "latest"
 modules:

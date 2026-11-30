@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-mystic
-description: Reusable Mystical theme layer for Lyd KDE workstation editions.
+description: Mystical theme feature image for the standard Fedora Kinoite workstation.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-additions
 image-version: "latest"
 modules:

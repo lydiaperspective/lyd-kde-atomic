@@ -1,63 +1,75 @@
 # Building Lyd Atomic
 
-## Build dependencies
+## Build graph
 
-The main image workflow builds these published layers in dependency order:
+All published OCI images use one parent. The build workflow follows these dependencies:
 
 ```text
 Fedora Kinoite
-  └─ lyd-atomic-base (Workstation Base)
-       └─ lyd-atomic-general (General Additions)
-            └─ lyd-atomic-additions (Lyd Additions)
-                 ├─ lyd-atomic-mystic (Mystical Theme)
-                 │    └─ lyd-atomic-workstation (Final Workstation)
-                 └─ lyd-atomic-htpc-additions
-                      └─ lyd-atomic-htpc (Final HTPC)
+  └─ Workstation Base
+      └─ General Additions
+          └─ Lyd Additions
+              ├─ Mystical Theme ── Final Workstation
+              ├─ NVIDIA Proprietary ── Final NVIDIA Workstation
+              │      └─ Gaming Packages ── Final NVIDIA Gaming
+              └─ NVIDIA Open ── Final NVIDIA Open Workstation
 
 Fedora bootc
-  └─ lyd-atomic-server-base
-       └─ lyd-atomic-server-additions
-            └─ lyd-atomic-server (Final Server)
+  └─ Server Base
+      └─ Server Lyd Additions ── Final Server
 
-Fedora Kinoite NVIDIA proprietary
-  └─ lyd-atomic-nvidia-feature
-       ├─ lyd-atomic-nvidia (Final NVIDIA Workstation)
-       └─ lyd-atomic-gaming-packages
-            └─ lyd-atomic-nvidia-gaming (Final NVIDIA Gaming)
-
-Fedora Kinoite NVIDIA open
-  └─ lyd-atomic-nvidia-open-feature
-       └─ lyd-atomic-nvidia-open (Final NVIDIA Open Workstation)
+Fedora bootc
+  └─ HTPC Base
+      └─ HTPC Additions
+          └─ HTPC Lyd Additions ── Final HTPC
 ```
 
-The NVIDIA feature foundations are based on the matching Fedora Kinoite NVIDIA images so their driver and kernel-module lifecycle stays with the upstream driver image. They reuse the workstation/general/Lyd BlueBuild module fragments. The server has its own Lyd additions layer because OCI images have exactly one parent and the server foundation is separate from Kinoite.
+Reusable module fragments live in `recipes/`; they are included by image recipes with `from-file`. Published feature images are real OCI layers and can be independently pulled and inspected.
 
-## GitHub Actions
+## Local builds
 
-- `.github/workflows/build.yml` builds all intermediate layers and final images. It supports push, pull request, manual dispatch and reusable-workflow invocation.
-- `.github/workflows/build-all-and-iso.yml` invokes the image workflow, then builds and publishes the unified KDE live installer ISO.
-- `.github/workflows/build-minimal-live-base.yml` maintains the minimal live ISO base independently.
+Build recipes in dependency order. For example:
 
-The Steam Deck recipe and installer choice remain in the repository, but the Steam Deck build is paused and is not part of the build dependencies or successful-version gate.
+```bash
+bluebuild build recipes/lyd-atomic-base.yml
+bluebuild build recipes/lyd-atomic-general.yml
+bluebuild build recipes/lyd-atomic-additions.yml
+bluebuild build recipes/lyd-atomic-mystic.yml
+bluebuild build recipes/lyd-atomic-workstation.yml
+```
 
-## Local validation
+NVIDIA feature images build on `lyd-atomic-additions`. Gaming Packages builds on the proprietary NVIDIA feature image. Server and HTPC use their own independent Fedora bootc chains.
 
-Install BlueBuild CLI and validate the changed recipe files before running a full build. Build in dependency order; a child image must not be built until its parent has been published to GHCR.
+## Image list
 
-For a workstation rebuild:
+| Image | Base |
+|---|---|
+| `lyd-atomic-base` | `quay.io/fedora-ostree-desktops/kinoite:45` |
+| `lyd-atomic-server-base` | `quay.io/fedora/fedora-bootc:45` |
+| `lyd-atomic-htpc-base` | `quay.io/fedora/fedora-bootc:45` |
 
-1. `recipes/lyd-atomic-base.yml`
-2. `recipes/lyd-atomic-general.yml`
-3. `recipes/lyd-atomic-additions.yml`
-4. `recipes/lyd-atomic-mystic.yml`
-5. `recipes/lyd-atomic-workstation.yml`
+Final image names are `lyd-atomic-workstation`, `lyd-atomic-nvidia`, `lyd-atomic-nvidia-open`, `lyd-atomic-nvidia-gaming`, `lyd-atomic-server` and `lyd-atomic-htpc`.
 
-For the server:
+## NVIDIA drivers
 
-1. `recipes/server-base.yml`
-2. `recipes/server-additions.yml`
-3. `recipes/lyd-server.yml`
+The proprietary and open driver feature images are built on top of the shared Lyd Kinoite chain using RPM Fusion's corresponding akmod packages. NVIDIA kernel module availability is a runtime validation: test Secure Boot signing, `nvidia-smi`, display startup and suspend/resume on supported hardware before promoting an image as stable.
 
-For NVIDIA editions, build the matching NVIDIA feature image first. For NVIDIA Gaming, publish `lyd-atomic-nvidia-feature`, then `lyd-atomic-gaming-packages`, then the final gaming recipe.
+## Server behavior
 
-Do not treat a successful recipe build as proof of driver bootability or installer success. Validate each final image in a VM and on the target hardware before deployment.
+The Server Base includes Cockpit, Cockpit addons, firewalld, SSH, Podman/Buildah/Skopeo, Samba/NFS and KVM/libvirt. Server Lyd Additions adds the Lyd management commands, Tailscale, user lingering, the `/var/lydsrv` storage setup service and the weekly Lyd update timer. The server remains headless.
+
+## HTPC behavior
+
+HTPC Base is Fedora bootc with the minimal KDE runtime. HTPC Additions adds Plasma Bigscreen, controller/media support and the system Flatpaks. HTPC Lyd Additions adds the management tools, Bigscreen autologin, Fcast receiver integration and the existing Sunday 3 AM update/reboot timer. It does not inherit the workstation or server image.
+
+## Unified live ISO
+
+The installer is built separately from the minimal KDE live base. It downloads the selected final image during installation. The edition selector includes the three desktop driver variants, NVIDIA Gaming, Server, HTPC and the retained Steam Deck option. Steam Deck automatic builds are paused; the published image is not rebuilt by the current workflow.
+
+## CI behavior
+
+- Pull requests validate recipe/workflow YAML and shell syntax.
+- Main pushes build base and feature images in dependency order, then all six final images.
+- The successful semantic version is committed only after every final image succeeds.
+- The manual **Build all images and KDE live ISO** workflow calls the same image pipeline and builds the installer ISO only after all final images succeed.
+- Steam Deck remains out of both automatic image build workflows until re-enabled.

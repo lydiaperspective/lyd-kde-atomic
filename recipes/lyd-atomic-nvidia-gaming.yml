@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-nvidia-gaming
-description: Final proprietary NVIDIA gaming workstation with Steam, gaming launchers and the Mystical theme.
+description: Final proprietary NVIDIA gaming workstation with native Steam and Lyd gaming integrations.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-gaming-packages
 image-version: "latest"
 modules:
