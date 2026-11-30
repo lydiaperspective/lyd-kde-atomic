@@ -1,6 +1,6 @@
 # Lyd Atomic
 
-A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use Fedora Kinoite; Server and HTPC use Fedora bootc.
+A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions, including HTPC, use Fedora Kinoite; Server uses Fedora bootc.
 
 ## Image architecture
 
@@ -10,7 +10,6 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use
 |---|---|---|
 | `lyd-atomic-base` | Fedora Kinoite | Core KDE workstation, Waterfox, printing/scanning, system Flatpaks, Git/GitHub CLI and Android tools |
 | `lyd-atomic-server-base` | Fedora bootc | Headless server, firewalld, Cockpit and addons, Podman/Buildah/Skopeo, SSH, Samba/NFS and KVM/libvirt |
-| `lyd-atomic-htpc-base` | Fedora bootc | Minimal KDE Plasma runtime, SDDM, NetworkManager, Wi-Fi, Bluetooth, PipeWire and Flatpak |
 
 ### Feature images
 
@@ -23,8 +22,7 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use
 | `lyd-atomic-nvidia-open-feature` | BlueBuild Fedora Kinoite NVIDIA Open base | Open kernel module driver foundation with the shared workstation, general and Lyd modules |
 | `lyd-atomic-gaming-packages` | Proprietary NVIDIA Feature | Native Steam, steam-devices, GameMode, MangoHud, Gamescope, Proton tools, Heroic, Lutris and Sunshine |
 | `lyd-atomic-server-additions` | Server Base | Lyd commands, Tailscale, server storage initialization, rootless Podman linger and weekly update management |
-| `lyd-atomic-htpc-additions` | HTPC Base | Plasma Bigscreen, media support, controllers, hardware acceleration and media Flatpaks |
-| `lyd-atomic-htpc-lyd-additions` | HTPC Additions | Lyd commands, Bigscreen autologin, Fcast integration, daemon reload and weekly update/reboot |
+| `lyd-atomic-htpc-additions` | Lyd Additions | Plasma Bigscreen, Wi-Fi/Bluetooth, controller/media support, hardware acceleration, media Flatpaks and HTPC services |
 
 ### Final images
 
@@ -35,9 +33,9 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions use
 | `lyd-atomic-nvidia-open` | NVIDIA Open Feature → Mystical Theme |
 | `lyd-atomic-nvidia-gaming` | NVIDIA Proprietary Feature → Gaming Packages → Mystical Theme |
 | `lyd-atomic-server` | Server Base → Server Lyd Additions |
-| `lyd-atomic-htpc` | HTPC Base → HTPC Additions → HTPC Lyd Additions |
+| `lyd-atomic-htpc` | Workstation Base → General Additions → Lyd Additions → HTPC Additions |
 
-OCI images have one parent. The NVIDIA driver-specific feature images therefore start from BlueBuild's matching Fedora Kinoite driver bases and recompose the same shared workstation/general/Lyd modules. The standard workstation uses the separate Lyd Kinoite base chain. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
+OCI images have one parent. The NVIDIA driver-specific feature images therefore start from BlueBuild's matching Fedora Kinoite driver bases and recompose the same shared workstation/general/Lyd modules. The standard workstation uses the shared Lyd Kinoite base chain, and HTPC adds its living-room packages to that same chain. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
 
 ## Desktop defaults
 
@@ -57,7 +55,7 @@ The Server remains headless and bootc-based. Cockpit and its addons are socket-a
 
 ## HTPC
 
-HTPC remains a Fedora bootc appliance, not a Kinoite derivative. It boots into Plasma Bigscreen, supports Wi-Fi and Bluetooth, and includes Jellyfin Desktop, Finamp, Grayjay, Spotify and FCast Receiver. The FCast receiver integration and return-to-Bigscreen behavior remain configured by the existing Lyd services. Its weekly Sunday 3 AM maintenance timer performs the existing bootc/Flatpak update workflow and reboot. Tailscale is installed but remains disabled until configured.
+HTPC extends the shared Kinoite workstation and Lyd additions, then boots into Plasma Bigscreen with Wi-Fi/Bluetooth/controller support, hardware acceleration and Jellyfin Desktop, Finamp, Grayjay, Spotify and FCast Receiver. The FCast receiver integration and return-to-Bigscreen behavior remain configured by the existing Lyd services. Its weekly Sunday 3 AM maintenance timer performs the existing bootc/Flatpak update workflow and reboot. Tailscale is installed but remains disabled until configured.
 
 ## Installer and live ISO
 
