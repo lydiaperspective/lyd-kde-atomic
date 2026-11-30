@@ -3,3 +3,4 @@ name: lyd-atomic-htpc
 description: Final Fedora bootc Lyd HTPC with Plasma Bigscreen and living-room media integrations.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-htpc-lyd-additions
 image-version: "latest"
+modules: []
