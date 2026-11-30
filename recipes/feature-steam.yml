@@ -1,8 +1,7 @@
 ---
 modules:
-  - type: script
-    scripts:
-      - install-steam.sh
+  # Bazzite already provides Steam, Steam devices, GameMode, MangoHud and Gamescope.
+  # Keep only Lyd's Steam-specific configuration overlay here.
   - type: files
     files:
       - source: steam
