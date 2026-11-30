@@ -28,7 +28,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-steamdeck-\${{ github.ref }}
+  group: build-steamdeck-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -41,7 +41,7 @@ jobs:
     name: Build KDE Minimal base, Steam Deck packages and final image
     runs-on: ubuntu-24.04
     outputs:
-      version: \${{ steps.image-version.outputs.version }}
+      version: ${{ steps.image-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
@@ -67,14 +67,14 @@ jobs:
           recipe: lyd-atomic-minimal.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: \${{ secrets.GITHUB_TOKEN }}
-          registry_username: \${{ github.actor }}
-          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: \${{ github.event.number || 0 }}
-          push: \${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
           maximize_build_space: true
-          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
       - name: Build and publish Steam Deck packages image
         uses: blue-build/github-action@v1
@@ -82,14 +82,14 @@ jobs:
           recipe: lyd-atomic-steamdeck-packages.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: \${{ secrets.GITHUB_TOKEN }}
-          registry_username: \${{ github.actor }}
-          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: \${{ github.event.number || 0 }}
-          push: \${{ github.event_name != 'pull_request' }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
           maximize_build_space: true
-          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
       - name: Build and publish final Steam Deck image
         if: github.event_name != 'pull_request'
@@ -98,19 +98,19 @@ jobs:
           recipe: lyd-atomic-steamdeck.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: \${{ secrets.GITHUB_TOKEN }}
-          registry_username: \${{ github.actor }}
-          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
           pr_event_number: 0
           push: true
           maximize_build_space: true
-          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
       - name: Record successful image version
         if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
-          LYD_ATOMIC_VERSION: \${{ steps.image-version.outputs.version }}
+          LYD_ATOMIC_VERSION: ${{ steps.image-version.outputs.version }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
