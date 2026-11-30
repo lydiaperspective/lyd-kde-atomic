@@ -1,6 +1,6 @@
-label: "Lyd-KDE-Live"
+label: "Lyd-Atomic-Installer"
 grub2:
   entries:
-    - name: "Start Lyd KDE Live"
-      linux: "/images/pxeboot/vmlinuz inst.stage2=hd:LABEL=Lyd-KDE-Live console=tty0 selinux=0 rhgb quiet"
+    - name: "Install Lyd Atomic"
+      linux: "/images/pxeboot/vmlinuz inst.stage2=hd:LABEL=Lyd-Atomic-Installer console=tty0 inst.graphical selinux=0 rhgb quiet"
       initrd: "/images/pxeboot/initrd.img"
