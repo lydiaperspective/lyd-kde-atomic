@@ -6,8 +6,8 @@ install -d /etc/systemd/system
 ln -sfn /dev/null /etc/systemd/system/systemd-remount-fs.service
 
 # The proprietary NVIDIA feature image owns the RPM Fusion driver stack.
-rpm -q akmod-nvidia >/dev/null 2>&1 || {
-  echo "The proprietary NVIDIA akmod package is missing." >&2
+rpm -q nvidia-driver >/dev/null 2>&1 || {
+  echo "The proprietary NVIDIA driver package is missing." >&2
   exit 1
 }
 command -v nvidia-smi >/dev/null 2>&1 || {
