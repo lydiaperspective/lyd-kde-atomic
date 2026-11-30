@@ -102,8 +102,11 @@ RUN git clone --quiet --filter=blob:none https://github.com/lydiaperspective/lyd
 RUN mkdir -p /usr/lib/image-builder/bootc
 COPY installer/iso.yaml /usr/lib/image-builder/bootc/iso.yaml
 
-RUN mkdir -p /usr/share/anaconda
-COPY installer/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
+# Keep Anaconda's interactive defaults in writable /etc. /usr is immutable
+# in the bootc live environment, so the edition picker updates the /etc file.
+RUN mkdir -p /usr/share/anaconda /etc/anaconda
+COPY installer/interactive-defaults.ks /etc/anaconda/interactive-defaults.ks
+RUN ln -sfn /etc/anaconda/interactive-defaults.ks /usr/share/anaconda/interactive-defaults.ks
 
 RUN mv /usr/share/anaconda/list-harddrives-stub /usr/bin/list-harddrives && \
     mv /usr/share/dnf5/repos.d /etc/anaconda.repos.d && \
