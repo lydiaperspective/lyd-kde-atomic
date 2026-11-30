@@ -11,11 +11,10 @@ A modular Fedora bootc / KDE Plasma operating system built with BlueBuild. Deskt
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest` | Fedora Kinoite NVIDIA | Proprietary NVIDIA workstation base with Lyd customizations |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest` | Fedora Kinoite NVIDIA Open | NVIDIA open kernel module workstation base with Lyd customizations |
 | `ghcr.io/lydiaperspective/lyd-atomic-nvidia-gaming:latest` | Lyd NVIDIA proprietary | Gaming workstation with native Steam, Sunshine, gaming launchers, virtualization and development tools |
-| `ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest` | Bazzite Deck | Steam Deck Gaming Mode and Desktop Mode with Lyd tools, theme and integrations |
 | `ghcr.io/lydiaperspective/lyd-atomic-server:latest` | Fedora bootc | Headless server with Podman, Cockpit, KVM/libvirt and firewalld |
 | `ghcr.io/lydiaperspective/lyd-atomic-htpc:latest` | Fedora bootc | KDE Plasma Bigscreen living-room system |
 
-The regular workstation builds on `lyd-atomic-base`, which is based on Fedora Kinoite. The proprietary and open NVIDIA editions build on the matching Fedora Kinoite NVIDIA base images. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds native Steam, gaming launchers, Sunshine, virtualization and development features. The Steam Deck remains a separate Bazzite Deck-based edition.
+The regular workstation builds on `lyd-atomic-base`, which is based on Fedora Kinoite. The proprietary and open NVIDIA editions build on the matching Fedora Kinoite NVIDIA base images. The NVIDIA gaming image builds on the Lyd proprietary NVIDIA image and adds native Steam, gaming launchers, Sunshine, virtualization and development features. Steam Deck image builds are temporarily paused.
 
 The server image remains its own Fedora bootc build and does not inherit Bazzite or KDE components. The HTPC also remains on its existing Fedora bootc foundation.
 
@@ -48,7 +47,7 @@ The server image is independent of the KDE desktop chain. Its Fedora bootc recip
 
 ## Build and installer
 
-The regular GitHub Actions workflow builds the shared Lyd workstation base first, then the NVIDIA, NVIDIA open, server and HTPC images. It builds the workstation and NVIDIA Gaming final images after their parent images are available, and builds the separate Steam Deck image from Bazzite Deck. All images share one version number and the successful version is recorded only after every image build completes.
+The regular GitHub Actions workflow builds the shared Lyd workstation base first, then the NVIDIA, NVIDIA open, server and HTPC images. It builds the workstation and NVIDIA Gaming final images after their parent images are available, Steam Deck builds are temporarily disabled. All active images share one version number and the successful version is recorded only after every active image build completes.
 
 The unified Anaconda installer offers KDE Workstation, NVIDIA Gaming Workstation, Server, HTPC (Plasma Bigscreen) and Steam Deck. It downloads the selected bootc image from GHCR during installation, so an internet connection is required. The installer defaults to the workstation image and uses Btrfs as its default filesystem selection.
 
