@@ -8,6 +8,7 @@ packages=(
   htop
   input-remapper
   rom-properties
+  rom-properties-kf6
   virt-viewer
   gnome-disk-utility
   lutris
@@ -51,4 +52,5 @@ done
 
 # Delete the Bazzite Portal configuration if its RPM remains for shared
 # command-line utilities; no Portal UI or documentation app is exposed.
+rm -f /usr/share/applications/*yafti*.desktop
 rm -rf /usr/share/yafti
