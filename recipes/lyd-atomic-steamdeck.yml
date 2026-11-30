@@ -40,6 +40,7 @@ modules:
   - type: script
     scripts:
       - remove-bazzite-apps.sh
+      - configure-discover-flatpak-only.sh
 
   # Copy the Lyd command suite and Steam Deck-specific helper, without
   # replacing Bazzite's own session, autologin or hardware services.
