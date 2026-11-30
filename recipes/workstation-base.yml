@@ -22,7 +22,6 @@ modules:
         - sddm-breeze
         - flatpak
         - git
-        - distrobox
         - gh
         - android-tools
         - curl
