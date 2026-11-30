@@ -35,7 +35,7 @@ text/html=net.waterfox.waterfox.desktop
 application/xhtml+xml=net.waterfox.waterfox.desktop
 EOF
 
-install -d /usr/local/share/applications
+install -d /usr/local/share/applications /etc/xdg/autostart
 for desktop_file in firefox.desktop org.mozilla.firefox.desktop org.mozilla.firefox-rpm.desktop; do
   cat > "/usr/local/share/applications/$desktop_file" <<'DESKTOP'
 [Desktop Entry]
@@ -76,7 +76,7 @@ AUTOSTART
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic NVIDIA Open
-Fedora Kinoite 45 base
-KDE Plasma workstation with the current NVIDIA open kernel module driver.
-Waterfox and SyncThingy are provided as system Flathaks.
+Bazzite KDE base (NVIDIA open kernel module drivers)
+KDE Plasma workstation with Lyd customizations.
+Waterfox is the default browser; Lyd applications are provisioned as system Flatpaks.
 EOF
