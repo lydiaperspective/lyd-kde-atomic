@@ -732,18 +732,17 @@ set_hostname() {
 
   local requested="${1:-}"
   if [[ -z "$requested" ]]; then
-    printf 'Current hostname: %s\\n' "$(hostnamectl --static 2>/dev/null || hostname)"
+    printf 'Current hostname: %s\n' "$(hostnamectl --static 2>/dev/null || hostname)"
     read -r -p "New hostname (leave blank to cancel): " requested
     [[ -n "$requested" ]] || { echo "Hostname change cancelled."; return 0; }
   fi
 
-  [[ "$requested" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]] \\
-    || die "Invalid hostname. Use 1-63 letters, numbers or hyphens; it must start and end with a letter or number."
+  [[ "$requested" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]] || die "Invalid hostname. Use 1-63 letters, numbers or hyphens; it must start and end with a letter or number."
   sudo hostnamectl set-hostname "$requested"
   local actual
   actual="$(hostnamectl --static)"
   [[ "$actual" == "$requested" ]] || die "Hostname change could not be verified (reported: $actual)."
-  printf 'Hostname set to %s. The change is persistent and applies system-wide.\\n' "$actual"
+  printf 'Hostname set to %s. The change is persistent and applies system-wide.\n' "$actual"
 }
 
 usage() {
