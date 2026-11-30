@@ -1,8 +1,8 @@
 ---
 name: lyd-atomic-nvidia-open
-description: Shared KDE workstation base with the current open NVIDIA kernel module driver.
-base-image: ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open
-image-version: "45"
+description: Lyd KDE workstation based directly on Bazzite with the open NVIDIA kernel module driver and Lyd customizations.
+base-image: ghcr.io/ublue-os/bazzite-nvidia-open
+image-version: "stable"
 modules:
   - from-file: workstation-base.yml
   - type: script
@@ -21,3 +21,4 @@ modules:
     system:
       disabled:
         - lactd.service
+  - from-file: feature-mystic.yml
