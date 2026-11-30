@@ -64,6 +64,7 @@ modules:
     scripts:
       - remove-bazzite-apps.sh
       - remove-workstation-steam.sh
+      - configure-discover-flatpak-only.sh
       - patch-distrobox-ro-rslave.sh
   - type: default-flatpaks
     configurations:
