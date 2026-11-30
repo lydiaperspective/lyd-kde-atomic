@@ -3,3 +3,4 @@ name: lyd-atomic-server
 description: Final Fedora bootc headless Lyd server with Cockpit, Podman and management integration.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-server-additions
 image-version: "latest"
+modules: []
