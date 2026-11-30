@@ -40,9 +40,11 @@ modules:
         - wget
         - jq
         - btrfs-progs
+        - firewalld
         - xorg-x11-server-Xwayland
   - type: systemd
     system:
       enabled:
         - NetworkManager.service
         - sddm.service
+        - firewalld.service
