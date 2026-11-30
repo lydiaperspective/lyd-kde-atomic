@@ -5,24 +5,22 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/build-steamdeck.yml"
-      - "recipes/lyd-atomic-minimal.yml"
-      - "recipes/lyd-atomic-steamdeck-packages.yml"
       - "recipes/lyd-atomic-steamdeck.yml"
-      - "files/system/**"
-      - "files/scripts/configure-minimal.sh"
-      - "files/scripts/install-lyd-tools.sh"
+      - "files/system/usr/bin/**"
+      - "files/system/usr/lib/systemd/system/lyd-systemd-daemon-reload.service"
+      - "files/system/etc/profile.d/lyd-banner.sh"
+      - "files/system/etc/lyd-atomic-version"
       - "files/steamdeck/**"
       - "files/scripts/configure-steamdeck.sh"
   pull_request:
     branches: [main]
     paths:
       - ".github/workflows/build-steamdeck.yml"
-      - "recipes/lyd-atomic-minimal.yml"
-      - "recipes/lyd-atomic-steamdeck-packages.yml"
       - "recipes/lyd-atomic-steamdeck.yml"
-      - "files/system/**"
-      - "files/scripts/configure-minimal.sh"
-      - "files/scripts/install-lyd-tools.sh"
+      - "files/system/usr/bin/**"
+      - "files/system/usr/lib/systemd/system/lyd-systemd-daemon-reload.service"
+      - "files/system/etc/profile.d/lyd-banner.sh"
+      - "files/system/etc/lyd-atomic-version"
       - "files/steamdeck/**"
       - "files/scripts/configure-steamdeck.sh"
   workflow_dispatch:
@@ -38,7 +36,7 @@ permissions:
 
 jobs:
   build-steamdeck:
-    name: Build KDE Minimal base, Steam Deck packages and final image
+    name: Build Lyd Steam Deck image from Bazzite Deck
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.image-version.outputs.version }}
@@ -59,40 +57,9 @@ jobs:
           echo "version=$next" >> "$GITHUB_OUTPUT"
           mkdir -p files/system/etc
           printf '%s\n' "$next" > files/system/etc/lyd-atomic-version
-          echo "Building Lyd Atomic Steam Deck v$next"
+          echo "Building Lyd Atomic Steam Deck v$next on Bazzite Deck"
 
-      - name: Build and publish KDE Minimal base image
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-minimal.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-      - name: Build and publish Steam Deck packages image
-        uses: blue-build/github-action@v1
-        with:
-          recipe: lyd-atomic-steamdeck-packages.yml
-          registry: ghcr.io
-          registry_namespace: lydiaperspective
-          registry_token: ${{ secrets.GITHUB_TOKEN }}
-          registry_username: ${{ github.actor }}
-          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: ${{ github.event.number || 0 }}
-          push: ${{ github.event_name != 'pull_request' }}
-          maximize_build_space: true
-          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
-
-      - name: Build and publish final Steam Deck image
-        if: github.event_name != 'pull_request'
+      - name: Build and publish Lyd Steam Deck
         uses: blue-build/github-action@v1
         with:
           recipe: lyd-atomic-steamdeck.yml
@@ -102,8 +69,8 @@ jobs:
           registry_username: ${{ github.actor }}
           cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
           cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
-          pr_event_number: 0
-          push: true
+          pr_event_number: ${{ github.event.number || 0 }}
+          push: ${{ github.event_name != 'pull_request' }}
           maximize_build_space: true
           build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
