@@ -10,9 +10,16 @@ Fedora Kinoite
       └─ General Additions
           └─ Lyd Additions
               ├─ Mystical Theme ── Final Workstation
-              ├─ NVIDIA Proprietary ── Final NVIDIA Workstation
-              │      └─ Gaming Packages ── Final NVIDIA Gaming
-              └─ NVIDIA Open ── Final NVIDIA Open Workstation
+BlueBuild Fedora Kinoite NVIDIA (580.x)
+  └─ Shared Workstation + General + Lyd modules
+      └─ NVIDIA Proprietary Feature
+          ├─ Mystical Theme ── Final NVIDIA Workstation
+          └─ Gaming Packages ── Mystical Theme ── Final NVIDIA Gaming
+
+BlueBuild Fedora Kinoite NVIDIA Open
+  └─ Shared Workstation + General + Lyd modules
+      └─ NVIDIA Open Feature
+          └─ Mystical Theme ── Final NVIDIA Open Workstation
 
 Fedora bootc
   └─ Server Base
@@ -38,7 +45,7 @@ bluebuild build recipes/lyd-atomic-mystic.yml
 bluebuild build recipes/lyd-atomic-workstation.yml
 ```
 
-NVIDIA feature images build on `lyd-atomic-additions`. Gaming Packages builds on the proprietary NVIDIA feature image. Server and HTPC use their own independent Fedora bootc chains.
+NVIDIA feature images use BlueBuild's matching Fedora Kinoite driver bases, then compose the same `workstation-base.yml`, `general-additions.yml` and `lyd-additions.yml` modules used by the standard workstation. The proprietary branch uses the 580.x driver line for older supported GPUs; the open-kernel-module branch is for compatible newer GPUs. Gaming Packages builds on the proprietary NVIDIA feature image. Server and HTPC use their own independent Fedora bootc chains.
 
 ## Image list
 
@@ -47,12 +54,14 @@ NVIDIA feature images build on `lyd-atomic-additions`. Gaming Packages builds on
 | `lyd-atomic-base` | `quay.io/fedora-ostree-desktops/kinoite:45` |
 | `lyd-atomic-server-base` | `quay.io/fedora/fedora-bootc:45` |
 | `lyd-atomic-htpc-base` | `quay.io/fedora/fedora-bootc:45` |
+| `lyd-atomic-nvidia-feature` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia:latest` |
+| `lyd-atomic-nvidia-open-feature` | `ghcr.io/blue-build/base-images/fedora-kinoite-nvidia-open:latest` |
 
 Final image names are `lyd-atomic-workstation`, `lyd-atomic-nvidia`, `lyd-atomic-nvidia-open`, `lyd-atomic-nvidia-gaming`, `lyd-atomic-server` and `lyd-atomic-htpc`.
 
 ## NVIDIA drivers
 
-The proprietary and open driver feature images are built on top of the shared Lyd Kinoite chain using RPM Fusion's corresponding akmod packages. NVIDIA kernel module availability is a runtime validation: test Secure Boot signing, `nvidia-smi`, display startup and suspend/resume on supported hardware before promoting an image as stable.
+The proprietary and open driver feature images start from BlueBuild's driver-specific Fedora Kinoite bases. The proprietary base tracks the 580.x driver line for older supported cards; the open-kernel-module base tracks the newer open driver and does not support Pascal-generation GPUs such as the GTX 1060. Both feature recipes reapply the shared workstation, general and Lyd modules. NVIDIA kernel module availability is still a runtime validation: test Secure Boot signing, `nvidia-smi`, display startup and suspend/resume on supported hardware before promoting an image as stable.
 
 ## Server behavior
 
