@@ -10,6 +10,13 @@ on:
       - "**.md"
       - "docs/**"
       - "installer/**"
+      - ".github/workflows/build-steamdeck.yml"
+      - "recipes/lyd-atomic-steamdeck-packages.yml"
+      - "recipes/lyd-atomic-steamdeck.yml"
+      - "files/steamdeck/**"
+      - "files/scripts/configure-steamdeck.sh"
+      - "files/system/etc/modules-load.d/lyd-steam-input.conf"
+      - "files/system/etc/udev/rules.d/61-lyd-steam-uinput.rules"
       - ".github/workflows/build-unified-iso.yml"
       - ".github/workflows/build.yml"
   workflow_dispatch:
