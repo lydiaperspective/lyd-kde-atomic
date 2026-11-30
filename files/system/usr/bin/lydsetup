@@ -864,6 +864,15 @@ HELP
 }
 main() {
   case "${1:-}" in
+    hostname)
+      [[ $# -le 2 ]] || die "Usage: lydsetup hostname [NAME]"
+      if [[ "${2:-}" == --help || "${2:-}" == -h ]]; then
+        echo "Usage: lydsetup hostname [NAME]"
+        echo "Set the persistent system hostname; omit NAME for an interactive prompt."
+        exit 0
+      fi
+      set_hostname "${2:-}"
+      ;;
     networkshare)
       if [[ $# -eq 1 || "${2:-}" == --help || "${2:-}" == -h ]]; then
         echo "Network share commands:"
