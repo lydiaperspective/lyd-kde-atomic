@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: build-all-and-iso-\${{ github.ref }}
+  group: build-all-and-iso-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-images:
-    name: Build \${{ matrix.flavour }} image
+    name: Build ${{ matrix.flavour }} image
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -33,20 +33,20 @@ jobs:
           - flavour: steamdeck
             recipe: lyd-atomic-steamdeck.yml
     steps:
-      - name: Build and publish \${{ matrix.flavour }}
+      - name: Build and publish ${{ matrix.flavour }}
         uses: blue-build/github-action@v1
         with:
-          recipe: \${{ matrix.recipe }}
+          recipe: ${{ matrix.recipe }}
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: \${{ secrets.GITHUB_TOKEN }}
-          registry_username: \${{ github.actor }}
-          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
           pr_event_number: 0
           push: true
           maximize_build_space: true
-          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
   build-nvidia-gaming:
     name: Build NVIDIA gaming image
@@ -59,14 +59,14 @@ jobs:
           recipe: lyd-atomic-nvidia-gaming.yml
           registry: ghcr.io
           registry_namespace: lydiaperspective
-          registry_token: \${{ secrets.GITHUB_TOKEN }}
-          registry_username: \${{ github.actor }}
-          cosign_private_key: \${{ secrets.COSIGN_PRIVATE_KEY }}
-          cosign_public_key: \${{ secrets.COSIGN_PUBLIC_KEY }}
+          registry_token: ${{ secrets.GITHUB_TOKEN }}
+          registry_username: ${{ github.actor }}
+          cosign_private_key: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          cosign_public_key: ${{ secrets.COSIGN_PUBLIC_KEY }}
           pr_event_number: 0
           push: true
           maximize_build_space: true
-          build_opts: \${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
+          build_opts: ${{ (secrets.COSIGN_PRIVATE_KEY != '' && secrets.COSIGN_PUBLIC_KEY != '') && '' || '--no-sign' }}
 
   iso:
     name: Build and release KDE live installer ISO
@@ -83,18 +83,18 @@ jobs:
 
       - name: Login to GHCR
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-        run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "\${{ github.actor }}" --password-stdin
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "$GH_TOKEN" | sudo podman login ghcr.io -u "${{ github.actor }}" --password-stdin
 
       - name: Build KDE Minimal live ISO
         run: bash installer/build-live-iso.sh output
 
       - name: Publish live ISO to GitHub Releases
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          GITHUB_RUN_ID: \${{ github.run_id }}
-          GITHUB_SHA: \${{ github.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           set -Eeuo pipefail
           sudo chown -R "$(id -u):$(id -g)" output
