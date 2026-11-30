@@ -60,16 +60,9 @@ class LydAtomicEditionSpoke(NormalSpoke):
         set_bootc_image(self.data, EDITIONS[selected][0], self.payload)
 
     def refresh(self):
-        bootc_data = getattr(self.data, "bootc", None)
-        source = getattr(bootc_data, "sourceImgRef", "") if bootc_data else ""
-        selected = next(
-            (key for key, (image, _) in EDITIONS.items()
-             if source in (image, "registry:" + image)),
-            None,
-        )
-        # The Kickstart workstation image is only a safe fallback. Require
-        # the user to explicitly choose an edition in the installer.
-        self._selector.set_active_id(selected)
+        # Do not preselect the Kickstart workstation fallback. The user
+        # must explicitly choose one of the available editions.
+        self._selector.set_active_id(None)
         self._edition = None
 
     def apply(self):
