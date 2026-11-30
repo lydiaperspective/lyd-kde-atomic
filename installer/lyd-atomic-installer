@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Select the bootc image before starting Anaconda. The selected Kickstart
-# command is read from /usr/share/anaconda/interactive-defaults.ks.
+# command is read from /etc/anaconda/interactive-defaults.ks.
 selection="$(kdialog --title "Install Lyd Atomic" --menu \
   "Choose which Lyd Atomic edition to install. An internet connection is required to download it." \
   workstation "KDE Workstation" \
