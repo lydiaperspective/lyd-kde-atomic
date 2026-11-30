@@ -42,15 +42,16 @@ RUN useradd --create-home --shell /bin/bash --groups wheel liveuser && \
     chmod 0440 /etc/sudoers.d/90-liveuser && \
     visudo -cf /etc/sudoers.d/90-liveuser
 
-# Boot directly into KDE Plasma and sign in to the temporary live session.
-# Kinoite's base image may already register Plasma Login Manager as the
-# display-manager.service provider. Remove that registration before enabling
-# SDDM so the live ISO consistently boots through the SDDM autologin config.
-RUN install -d /etc/sddm.conf.d && \
-    printf '[Autologin]\nUser=liveuser\nSession=plasma.desktop\nRelogin=false\n' > /etc/sddm.conf.d/10-lyd-live.conf && \
+# Fedora 45 KDE uses Plasma Login Manager (plasmalogin), not SDDM.
+# Configure the actual display manager to autologin the temporary live user.
+# Plasma Setup is a separate first-boot service; mark it complete and mask it
+# so the live ISO never launches the installed-system onboarding wizard.
+RUN install -d /etc/plasmalogin.conf.d && \
+    printf '%s\n' '[Autologin]' 'User=liveuser' 'Session=plasma.desktop' > /etc/plasmalogin.conf.d/10-lyd-live.conf && \
+    touch /etc/plasma-setup-done && \
+    ln -sfn /dev/null /etc/systemd/system/plasma-setup.service && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
-    rm -f /etc/systemd/system/display-manager.service && \
-    systemctl enable sddm.service NetworkManager.service && \
+    systemctl enable --force plasmalogin.service NetworkManager.service && \
     ln -sfn /dev/null /etc/systemd/system/initial-setup.service && \
     ln -sfn /dev/null /etc/systemd/system/initial-setup-graphical.service && \
     ln -sfn /dev/null /etc/systemd/system/initial-setup-text.service
