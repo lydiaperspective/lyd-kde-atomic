@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+# Prefer the SteamOS launcher when the base image provides it.
+if command -v steamos-nested-desktop >/dev/null 2>&1; then
+  exec steamos-nested-desktop "$@"
+fi
+
+# Fallback implementation for Fedora Kinoite when the SteamOS helper is absent.
+: "${XDG_RUNTIME_DIR:?This launcher must run inside a graphical session.}"
+host_runtime_dir="$XDG_RUNTIME_DIR"
+host_wayland_display="${WAYLAND_DISPLAY:-wayland-0}"
+if [[ "$host_wayland_display" != /* ]]; then
+  host_wayland_display="$host_runtime_dir/$host_wayland_display"
+fi
+[[ -S "$host_wayland_display" ]] || {
+  echo "Lyd Nested Desktop: the parent Gamescope Wayland socket was not found." >&2
+  exit 1
+}
+
+parent_display="${DISPLAY:-:0}"
+resolution="$(xdpyinfo -display "$parent_display" 2>/dev/null | awk '/dimensions:/{print $2; exit}' || true)"
+if [[ "$resolution" =~ ^([0-9]+)x([0-9]+)$ ]]; then
+  width="${BASH_REMATCH[1]}"
+  height="${BASH_REMATCH[2]}"
+else
+  width=1280
+  height=800
+fi
+
+real_kwin="$(command -v kwin_wayland || command -v kwin_wayland_wrapper || true)"
+[[ -n "$real_kwin" ]] || {
+  echo "Lyd Nested Desktop: neither kwin_wayland nor kwin_wayland_wrapper is installed." >&2
+  exit 1
+}
+command -v dbus-run-session >/dev/null 2>&1 || {
+  echo "Lyd Nested Desktop: dbus-run-session is missing." >&2
+  exit 1
+}
+command -v startplasma-wayland >/dev/null 2>&1 || {
+  echo "Lyd Nested Desktop: startplasma-wayland is missing." >&2
+  exit 1
+}
+
+nested_runtime="$(mktemp -d "$host_runtime_dir/lyd-nested-plasma.XXXXXX")"
+chmod 0700 "$nested_runtime"
+cleanup() {
+  rm -rf -- "$nested_runtime"
+}
+trap cleanup EXIT INT TERM
+
+# Reuse the parent session's audio sockets while isolating the nested
+# desktop's runtime directory, D-Bus session and Wayland compositor state.
+mkdir -p "$nested_runtime/pulse" "$nested_runtime/bin"
+if [[ -S "$host_runtime_dir/pulse/native" ]]; then
+  ln -s "$host_runtime_dir/pulse/native" "$nested_runtime/pulse/native"
+fi
+shopt -s nullglob
+for socket in "$host_runtime_dir"/pipewire-*; do
+  [[ -S "$socket" ]] && ln -s "$socket" "$nested_runtime/$(basename "$socket")"
+done
+
+# KWin starts as a Wayland client of the parent Gamescope session. Use an
+# absolute socket path because this nested session has its own XDG_RUNTIME_DIR.
+export WAYLAND_DISPLAY="$host_wayland_display"
+export XDG_RUNTIME_DIR="$nested_runtime"
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=KDE
+export XDG_SESSION_DESKTOP=KDE
+unset LD_PRELOAD XDG_DESKTOP_PORTAL_DIR XDG_SEAT_PATH XDG_SESSION_PATH
+unset DISPLAY XAUTHORITY
+
+cat > "$nested_runtime/bin/kwin_wayland_wrapper" <<EOF
+#!/usr/bin/env bash
+exec "$real_kwin" --width "$width" --height "$height" --no-lockscreen "\$@"
+EOF
+cat > "$nested_runtime/bin/kwin_wayland" <<EOF
+#!/usr/bin/env bash
+exec "$real_kwin" --width "$width" --height "$height" --no-lockscreen "\$@"
+EOF
+chmod 0755 "$nested_runtime/bin/kwin_wayland_wrapper" "$nested_runtime/bin/kwin_wayland"
+export PATH="$nested_runtime/bin:$PATH"
+
+dbus-run-session -- startplasma-wayland

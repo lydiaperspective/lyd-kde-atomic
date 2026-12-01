@@ -12,6 +12,11 @@ modules:
         # FUSE 2 runtime and mount helper for legacy AppImages.
         - fuse
         - fuse-libs
+        # EmuDeck's Fedora prerequisites, included in the immutable image
+        # so its installer never needs to layer system RPMs at runtime.
+        - rsync
+        - unzip
+        - SDL2
   - type: files
     files:
       - source: system/usr/bin
@@ -22,8 +27,16 @@ modules:
         destination: /etc/profile.d/lyd-banner.sh
       - source: system/etc/lyd-atomic-version
         destination: /etc/lyd-atomic-version
-      - source: steamdeck/usr/libexec/lyd-steam-bootstrap
+      - source: steamdeck/usr/bin/lyd-steam-bootstrap
         destination: /usr/libexec/lyd-steam-bootstrap
+      - source: steamdeck/usr/bin/lyd-steamdeck-session
+        destination: /usr/bin/lyd-steamdeck-session
+      - source: steamdeck/usr/bin/lyd-steamdeck-autologin-enable
+        destination: /usr/bin/lyd-steamdeck-autologin-enable
+      - source: steamdeck/usr/bin/lyd-nested-desktop
+        destination: /usr/bin/lyd-nested-desktop
+      - source: steamdeck/usr/share/applications
+        destination: /usr/share/applications
   - type: script
     scripts:
       - install-lyd-tools.sh

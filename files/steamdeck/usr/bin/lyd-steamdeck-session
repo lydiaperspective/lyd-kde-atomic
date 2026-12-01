@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+usage() {
+  echo "Usage: lyd-steamdeck-session {plasma|game}"
+  echo "  plasma  Switch to the KDE Plasma desktop for this session"
+  echo "  game    Switch to Steam Gaming Mode (Big Picture Plus)"
+}
+
+[[ $# -eq 1 ]] || { usage >&2; exit 2; }
+command -v steamosctl >/dev/null 2>&1 || {
+  echo "Lyd Steam Deck: steamosctl is not installed; cannot switch sessions." >&2
+  exit 1
+}
+
+case "$1" in
+  plasma|desktop)
+    exec steamosctl switch-to-desktop-mode plasma.desktop
+    ;;
+  game|gamescope)
+    steamosctl set-default-login-mode game
+    exec steamosctl switch-to-game-mode
+    ;;
+  --help|-h)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac

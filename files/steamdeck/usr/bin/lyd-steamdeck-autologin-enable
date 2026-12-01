@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+unit=lyd-steamdeck-autologin.service
+
+if [[ $EUID -ne 0 ]]; then
+  if command -v steamosctl >/dev/null 2>&1; then
+    steamosctl set-default-login-mode game
+  fi
+  if command -v pkexec >/dev/null 2>&1; then
+    exec pkexec "$0" "$@"
+  elif command -v sudo >/dev/null 2>&1; then
+    exec sudo "$0" "$@"
+  else
+    echo "Lyd Steam Deck: pkexec or sudo is required to enable auto-login." >&2
+    exit 1
+  fi
+fi
+
+systemctl enable "$unit"
+systemctl restart "$unit"
+echo "Steam Gaming Mode (Big Picture Plus) auto-login is enabled."

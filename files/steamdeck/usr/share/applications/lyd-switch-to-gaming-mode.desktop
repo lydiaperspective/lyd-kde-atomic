@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Switch to Steam Gaming Mode
+Comment=Switch to Steam Big Picture Plus
+Exec=/usr/bin/lyd-steamdeck-session game
+Icon=steam
+Terminal=false
+Categories=System;Game;

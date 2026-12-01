@@ -37,6 +37,7 @@ modules:
         - newt
         - qt6-qtvirtualkeyboard
         - xorg-x11-server-Xvfb
+        - xorg-x11-utils
         - python-vdf
         - python-crcmod
         - acpid
