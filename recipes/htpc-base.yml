@@ -47,4 +47,5 @@ modules:
       enabled:
         - NetworkManager.service
         - sddm.service
+      disabled:
         - firewalld.service
