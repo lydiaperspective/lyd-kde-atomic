@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Nested Desktop
+Comment=Launch a nested KDE Plasma desktop inside Steam Gaming Mode
+Exec=/usr/bin/lyd-nested-desktop
+Icon=preferences-desktop-display
+Terminal=false
+Categories=System;Utility;
