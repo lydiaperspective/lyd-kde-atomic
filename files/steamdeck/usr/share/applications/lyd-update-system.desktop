@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Update Lyd Atomic
+Comment=Check for and stage Lyd Atomic system updates
+Exec=konsole --hold -e lydm update
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
