@@ -34,6 +34,7 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions, in
 | `lyd-atomic-nvidia-gaming` | NVIDIA Proprietary Feature → Gaming Packages → Mystical Theme |
 | `lyd-atomic-server` | Server Base → Server Lyd Additions |
 | `lyd-atomic-htpc` | Workstation Base → General Additions → Lyd Additions → HTPC Additions |
+| `lyd-atomic-steamdeck` | Workstation Base → Steam Deck Feature → Steam Deck Lyd Additions |
 
 OCI images have one parent. The NVIDIA driver-specific feature images therefore start from BlueBuild's matching Fedora Kinoite driver bases and recompose the same shared workstation/general/Lyd modules. The standard workstation uses the shared Lyd Kinoite base chain, and HTPC adds its living-room packages to that same chain. Reusable BlueBuild module fragments remain in `recipes/` to avoid duplicating package and configuration definitions.
 
@@ -76,7 +77,7 @@ The installer downloads the selected bootc image from GHCR; it does not embed th
 
 ## Build workflow
 
-The GitHub Actions pipeline builds each base and feature layer in dependency order, then builds the six final images. Steam Deck automatic builds remain disabled while its recipe and installer option are retained. The successful version is recorded only after every final image succeeds. Pull requests run YAML, shell and workflow syntax validation; image publishing happens on main pushes and manual full builds.
+The GitHub Actions pipeline builds each base and feature layer in dependency order, then builds the seven final images. The Steam Deck branch starts from the shared Fedora Kinoite Workstation Base, adds the Terra Gamescope session and Steam Deck hardware support, then applies a Deck-specific Lyd additions layer. The successful version is recorded only after every final image succeeds. Pull requests run YAML, shell and workflow syntax validation; image publishing happens on main pushes and manual full builds.
 
 Use **Build all images and KDE live ISO** to build the image pipeline and then produce the unified installer ISO.
 
