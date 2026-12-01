@@ -16,6 +16,12 @@ if [[ -z "$session_file" ]]; then
 fi
 
 required_paths=(/usr/bin/steam /usr/bin/gamescope /usr/bin/lyd-decky)
+for command_name in steamosctl xdpyinfo dbus-run-session startplasma-wayland; do
+  command -v "$command_name" >/dev/null 2>&1 || {
+    echo "Lyd Steam Deck: required session component is missing: $command_name" >&2
+    exit 1
+  }
+done
 for path in "${required_paths[@]}"; do
   if [[ ! -e "$path" ]]; then
     echo "Lyd Steam Deck: expected component is missing: $path" >&2
