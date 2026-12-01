@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Steam Deck hardware and Gamescope session packages are provided by the
-# Steam Deck feature layer. Keep Plasma available as the alternate desktop.
+# Steam Deck hardware, Gamescope and power management follow Bazzite's
+# Kinoite Deck configuration. In particular, keep tuned-ppd from the
+# Fedora Kinoite base and do not install power-profiles-daemon alongside it.
 session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname '*gamescope*steam*.desktop' -print -quit 2>/dev/null || true)"
 if [[ -z "$session_file" ]]; then
   session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname '*gamescope*.desktop' -print -quit 2>/dev/null || true)"
@@ -22,11 +23,28 @@ for path in "${required_paths[@]}"; do
   fi
 done
 
-for unit in bluetooth.service inputplumber.service jupiter-fan-control.service steam-powerbuttond.service; do
+# Bazzite enables the manager and InputPlumber for Steam Gaming Mode.
+for unit in bluetooth.service inputplumber.service steamos-manager.service; do
   if [[ -f "/usr/lib/systemd/system/$unit" || -f "/etc/systemd/system/$unit" ]]; then
     systemctl enable "$unit"
   fi
 done
+
+# Bazzite enables these manager/power-button units for all user sessions.
+for unit in steamos-manager.service steamos-manager-session-cleanup.service steamos-manager-configure-cecd.service steamos-powerbuttond.service; do
+  if [[ -f "/usr/lib/systemd/user/$unit" || -f "/etc/systemd/user/$unit" ]]; then
+    systemctl --global enable "$unit"
+  fi
+done
+
+# Bazzite ships these components but leaves their standalone services off;
+# SteamOS Manager owns the handheld power/fan integration.
+for unit in powerstation.service vpower.service jupiter-fan-control.service acpid.service; do
+  if [[ -f "/usr/lib/systemd/system/$unit" || -f "/etc/systemd/system/$unit" ]]; then
+    systemctl disable "$unit" || true
+  fi
+done
+
 systemctl enable lyd-steamdeck-autologin.service
 
 install -d -m 0755 /usr/share/lyd
@@ -35,9 +53,10 @@ Lyd Atomic Steam Deck
 Base image: Fedora Kinoite / Lyd Atomic Workstation Base
 Gaming session: Steam Gaming Mode through Gamescope Session
 Desktop session: KDE Plasma (alternate session)
-Hardware support: Steam Deck controller, fan, power, audio and firmware components
+Hardware support: Bazzite Deck hardware, InputPlumber, SteamOS Manager and Steam Deck audio
+Power management: Tuned with SteamOS Manager and KDE TDP control applet
 System tools: Lyd management commands, Git, GitHub CLI, Android platform tools and Tailscale
 Decky Loader: use 'lyd-decky' to manage installation
 EOF
 
-echo "Lyd Steam Deck hardware and Gamescope session configured."
+echo "Lyd Steam Deck hardware, Bazzite-style power management and Gamescope session configured."
