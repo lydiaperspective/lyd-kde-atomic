@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-steamdeck-feature
-description: Steam Deck hardware and Steam Gaming Mode feature layer built on the shared Fedora Kinoite workstation base.
+description: Steam Deck hardware and Steam Gaming Mode feature layer using Bazzite's handheld power-management stack on the shared Fedora Kinoite base.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-base
 image-version: "latest"
 modules:
@@ -14,20 +14,37 @@ modules:
   - type: dnf
     install:
       packages:
-        - gamescope-session
+        # Bazzite Deck hardware, input, Gamescope and power-management stack.
         - inputplumber
-        - steamos-manager
-        - jupiter-hw-support
         - jupiter-fan-control
-        - steam-powerbuttond
+        - jupiter-hw-support-btrfs
+        - galileo-mura
         - steamdeck-dsp
-        - steamdeck-firmware
-        - game-devices-udev
+        - powerbuttond
+        - hid-replay
+        - gamescope-session-ogui-steam
+        - steamos-manager-powerstation
+        - gamemode-news-hook
+        - vpower
+        - steam-notif-daemon
+        - acpica-tools
+        - sdgyrodsu
+        - socat
+        - zstd
+        - zenity
+        - newt
+        - qt6-qtvirtualkeyboard
+        - xorg-x11-server-Xvfb
+        - python-vdf
+        - python-crcmod
+        - acpid
+        # KDE TDP control applet used by Bazzite's Kinoite Deck image.
+        - plasma-applet-tdp-control
+        # Lyd additions not included in Bazzite's Deck package set.
         - tailscale
         - bluez
         - bluez-tools
         - fwupd
-        - power-profiles-daemon
   - type: files
     files:
       - source: steamdeck/usr/bin/lyd-decky
