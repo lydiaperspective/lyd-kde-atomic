@@ -21,8 +21,10 @@ A modular Fedora Atomic Linux project built with BlueBuild. Desktop editions, in
 | `lyd-atomic-nvidia-feature` | BlueBuild Fedora Kinoite NVIDIA (580.x) base | Proprietary NVIDIA driver foundation with the shared workstation, general and Lyd modules |
 | `lyd-atomic-nvidia-open-feature` | BlueBuild Fedora Kinoite NVIDIA Open base | Open kernel module driver foundation with the shared workstation, general and Lyd modules |
 | `lyd-atomic-gaming-packages` | Proprietary NVIDIA Feature | Native Steam, steam-devices, GameMode, MangoHud, Gamescope, Proton tools, Heroic, Lutris and Sunshine |
+| `lyd-atomic-steamdeck-feature` | Workstation Base | Gamescope Steam session, Steam Deck input, fan, power, audio and firmware support, Tailscale |
 | `lyd-atomic-server-additions` | Server Base | Lyd commands, Tailscale, server storage initialization, rootless Podman linger and weekly update management |
 | `lyd-atomic-htpc-additions` | Lyd Additions | Plasma Bigscreen, Wi-Fi/Bluetooth, controller/media support, hardware acceleration, media Flatpaks and HTPC services |
+| `lyd-atomic-steamdeck-additions` | Steam Deck Feature | Shared Lyd commands, banner/version metadata and systemd integration, without workstation-only Intel configuration |
 
 ### Final images
 
@@ -71,7 +73,7 @@ The edition selector includes:
 - NVIDIA Gaming Workstation
 - Server
 - HTPC (Plasma Bigscreen)
-- Steam Deck (existing image retained; automatic builds currently paused)
+- Steam Deck
 
 The installer downloads the selected bootc image from GHCR; it does not embed the operating system images in the ISO. An internet connection is required.
 
