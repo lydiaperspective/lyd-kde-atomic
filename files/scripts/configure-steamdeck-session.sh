@@ -14,7 +14,6 @@ for required in \
   "$session_root/gamescope-session-plus" \
   "$steam_session" \
   "$ogui_session" \
-  /usr/libexec/hwsupport/non-valve-handheld-hardware \
   /usr/share/steamos-manager/platform.toml; do
   if [[ ! -e "$required" ]]; then
     echo "Lyd Steam Deck: required Bazzite Gamescope component is missing: $required" >&2
@@ -48,7 +47,7 @@ steam_path.write_text(steam)
 
 ogui = ogui_path.read_text()
 old = 'CLIENTCMD="opengamepadui --overlay-mode'
-new = '/usr/libexec/hwsupport/non-valve-handheld-hardware && CLIENTCMD="opengamepadui --accessibility disabled --overlay-mode --steam-input --steamos-manager --skip-update-pack'
+new = 'CLIENTCMD="opengamepadui --accessibility disabled --overlay-mode --steam-input --steamos-manager --skip-update-pack'
 if old in ogui:
     ogui = ogui.replace(old, new, 1)
 elif new not in ogui:
