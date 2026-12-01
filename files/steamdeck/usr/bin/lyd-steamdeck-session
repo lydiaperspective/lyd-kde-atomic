@@ -2,9 +2,10 @@
 set -Eeuo pipefail
 
 usage() {
-  echo "Usage: lyd-steamdeck-session {plasma|game}"
-  echo "  plasma  Switch to the KDE Plasma desktop for this session"
-  echo "  game    Switch to Steam Gaming Mode (Big Picture Plus)"
+  echo "Usage: lyd-steamdeck-session {plasma|bigscreen|game}"
+  echo "  plasma     Switch to the KDE Plasma desktop"
+  echo "  bigscreen  Switch to KDE Plasma Bigscreen"
+  echo "  game       Switch to Steam Gaming Mode (Big Picture Plus)"
 }
 
 [[ $# -eq 1 ]] || { usage >&2; exit 2; }
@@ -16,6 +17,9 @@ command -v steamosctl >/dev/null 2>&1 || {
 case "$1" in
   plasma|desktop)
     exec steamosctl switch-to-desktop-mode plasma.desktop
+    ;;
+  bigscreen|plasma-bigscreen)
+    exec steamosctl switch-to-desktop-mode plasma-bigscreen-wayland.desktop
     ;;
   game|gamescope)
     steamosctl set-default-login-mode game
