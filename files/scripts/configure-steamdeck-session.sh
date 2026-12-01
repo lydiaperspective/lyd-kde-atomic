@@ -113,7 +113,7 @@ fi
 # unrelated Plasma session.
 powerbutton_unit=/usr/lib/systemd/user/steamos-powerbuttond.service
 if [[ -f "$powerbutton_unit" ]]; then
-  wants="$session_root/../systemd/user/gamescope-session-plus@ogui-steam.service.wants"
+  wants="/usr/lib/systemd/user/gamescope-session-plus@ogui-steam.service.wants"
   install -d -m 0755 "$wants"
   ln -sfn "$powerbutton_unit" "$wants/steamos-powerbuttond.service"
 fi
