@@ -30,6 +30,8 @@ modules:
         - power-profiles-daemon
   - type: files
     files:
+      - source: steamdeck/usr/bin/lyd-decky
+        destination: /usr/bin/lyd-decky
       - source: steamdeck/usr/lib/systemd/system/lyd-steamdeck-autologin.service
         destination: /usr/lib/systemd/system/lyd-steamdeck-autologin.service
       - source: steamdeck/usr/libexec/lyd-steamdeck-autologin
