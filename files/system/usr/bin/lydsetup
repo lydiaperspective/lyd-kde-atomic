@@ -891,7 +891,7 @@ main() {
           [[ $# -eq 3 ]] || die "Usage: lydsetup tailscale cockpit {enable|status|disable}"
           case "$3" in
             setup) tailscale_cockpit_setup ;;
-            enable) tailscale_cockpit_enable ;;
+            enable|setup) tailscale_cockpit_setup ;;
             status|list) tailscale_cockpit_status ;;
             disable|remove) tailscale_cockpit_disable ;;
             *) die "Unknown Cockpit Tailscale command: $3" ;;
