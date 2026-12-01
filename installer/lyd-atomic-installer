@@ -45,4 +45,28 @@ bootc --source-imgref=registry:$image --target-imgref=$image
 network --hostname=$hostname
 EOF
 
+# Configure the automatic storage proposal with a swap partition equal to
+# half of the live system's detected RAM. The user can still review and edit
+# the proposed layout in Anaconda before committing disk changes.
+mem_kib="$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo)"
+if [[ ! "$mem_kib" =~ ^[0-9]+$ ]] || (( mem_kib < 1024 )); then
+  kdialog --title "Memory detection failed" --error \
+    "Could not determine system RAM, so the installer cannot calculate the default swap size."
+  exit 1
+fi
+swap_mib=$((mem_kib / 2048))
+if (( swap_mib < 1 )); then
+  swap_mib=1
+fi
+
+install -d /etc/anaconda/conf.d
+cat > /etc/anaconda/conf.d/90-lyd-storage.conf <<EOF
+[Storage]
+file_system_type = btrfs
+default_partitioning =
+    /     (min 1 GiB, max 70 GiB)
+    /home (min 500 MiB, free 50 GiB)
+    swap  (size ${swap_mib} MiB)
+EOF
+
 exec liveinst
