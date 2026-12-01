@@ -2,7 +2,7 @@
 # Lyd Atomic service and firewall setup helper.
 set -Eeuo pipefail
 
-VERSION="1.4.3"
+VERSION="1.4.4"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydsetup as your regular user, not with sudo."; }
@@ -331,114 +331,64 @@ tailscale_cockpit_hostname() {
   printf '%s' "$hostname"
 }
 
-tailscale_cockpit_enable() {
-  need_user
+tailscale_cockpit_setup() {
+  need_user; need_sudo
   command -v tailscale >/dev/null 2>&1 || die "Tailscale is not installed."
-  command -v python3 >/dev/null 2>&1 || die "python3 is required to safely update Cockpit's INI configuration."
+  command -v ip >/dev/null 2>&1 || die "iproute is required to detect local IPv4 addresses."
   systemctl cat cockpit.socket >/dev/null 2>&1 || die "Cockpit is not installed (cockpit.socket is missing)."
-  local hostname url serve_status config="/etc/cockpit/cockpit.conf" backup=""
-  hostname="$(tailscale_cockpit_hostname)"
-  url="https://${hostname}"
+  need_firewalld
+  valid_zone tailscale0 >/dev/null || die "tailscale0 is not assigned to a firewalld zone. Run 'lydsetup tailscale enable' first."
 
-  serve_status="$(tailscale serve status 2>&1 || true)"
-  if grep -Fq '|-- / proxy ' <<< "$serve_status" &&
-     ! grep -Fq '|-- / proxy http://127.0.0.1:9090' <<< "$serve_status"; then
-    die "Tailscale Serve already has a different root handler. It was left unchanged; move that handler or configure Cockpit on a separate hostname/service first."
-  fi
+  local detected_hostname hostname service config="/etc/cockpit/cockpit.conf" local_ip
+  local -a local_ips=() origins=()
+  detected_hostname="$(tailscale_cockpit_hostname)"
+  read -r -p "Tailscale hostname [${detected_hostname}]: " hostname
+  hostname="${hostname:-$detected_hostname}"
+  [[ "$hostname" =~ ^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$ ]] ||
+    die "Enter a fully qualified Tailscale DNS name, such as manage.taild6fd2b.ts.net."
 
-  if [[ -f "$config" ]]; then
-    backup="${config}.lyd-backup-$(date +%Y%m%d-%H%M%S)"
+  read -r -p "Tailscale Service name (without svc: prefix): " service
+  service="$(tailscale_serve_name "$service")"
+
+  mapfile -t local_ips < <(ip -4 -o addr show scope global | awk '$2 != "tailscale0" { sub(/\/.*/, "", $4); print $4 }' | sort -u)
+  (("${#local_ips[@]}" > 0)) || die "No active non-Tailscale IPv4 address was found; cannot configure local Cockpit Origins."
+
+  firewall_port_add 9090 tcp tailscale0
+
+  if sudo test -f "$config"; then
+    local backup="${config}.lyd-backup-$(date +%Y%m%d-%H%M%S)"
     sudo cp -a "$config" "$backup"
-    echo "Backed up Cockpit configuration to $backup"
+    echo "Backed up existing Cockpit configuration to $backup"
   fi
 
-  sudo install -d -m 0755 /etc/cockpit
-  sudo python3 - "$config" "$url" <<'PYCOCKPIT'
-import os, sys, tempfile
-path, https_origin = sys.argv[1:3]
-wss_origin = "wss://" + https_origin.removeprefix("https://")
-try:
-    with open(path, encoding="utf-8") as f:
-        lines = f.readlines()
-except FileNotFoundError:
-    lines = []
+  echo "Stopping Cockpit before updating its WebService configuration..."
+  sudo systemctl stop cockpit.service
 
-out = []
-section = None
-webservice_seen = False
-origins_seen = False
-protocol_seen = False
-origins = []
-for line in lines:
-    stripped = line.strip()
-    if stripped.startswith("[") and stripped.endswith("]"):
-        if section == "WebService" and not origins_seen:
-            out.append("Origins = " + " ".join(dict.fromkeys(origins + [https_origin, wss_origin])) + "\n")
-            origins_seen = True
-        if section == "WebService" and not protocol_seen:
-            out.append("ProtocolHeader = X-Forwarded-Proto\n")
-            protocol_seen = True
-        section = stripped[1:-1]
-        if section == "WebService":
-            webservice_seen = True
-        out.append(line)
-        continue
-    if section == "WebService" and stripped and not stripped.startswith(("#", ";")):
-        key, sep, value = line.partition("=")
-        if sep and key.strip().lower() == "origins":
-            origins.extend(value.split())
-            if not origins_seen:
-                out.append("__LYD_ORIGINS_PLACEHOLDER__\n")
-                origins_seen = True
-            continue
-        if sep and key.strip().lower() == "protocolheader":
-            if not protocol_seen:
-                out.append("ProtocolHeader = X-Forwarded-Proto\n")
-                protocol_seen = True
-            continue
-    out.append(line)
+  origins+=("https://${hostname}" "wss://${hostname}")
+  for local_ip in "${local_ips[@]}"; do
+    origins+=("https://${local_ip}:9090" "wss://${local_ip}:9090")
+  done
+  printf '[WebService]\nOrigins = %s\nProtocolHeader = X-Forwarded-Proto\nForwardedForHeader = X-Forwarded-For\n' "${origins[*]}" |
+    sudo tee "$config" >/dev/null
+  sudo chmod 0644 "$config"
 
-if section == "WebService":
-    if not origins_seen:
-        out.append("Origins = " + " ".join(dict.fromkeys(origins + [https_origin, wss_origin])) + "\n")
-    if not protocol_seen:
-        out.append("ProtocolHeader = X-Forwarded-Proto\n")
-if not webservice_seen:
-    if out and not out[-1].endswith("\n"):
-        out[-1] += "\n"
-    out.extend(["\n[WebService]\n",
-                "Origins = " + https_origin + " " + wss_origin + "\n",
-                "ProtocolHeader = X-Forwarded-Proto\n"])
-
-for i, line in enumerate(out):
-    if line == "__LYD_ORIGINS_PLACEHOLDER__\n":
-        out[i] = "Origins = " + " ".join(dict.fromkeys(origins + [https_origin, wss_origin])) + "\n"
-
-fd, tmp = tempfile.mkstemp(prefix=".cockpit.conf.", dir=os.path.dirname(path), text=True)
-try:
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.writelines(out)
-    os.chmod(tmp, 0o644)
-    os.replace(tmp, path)
-finally:
-    if os.path.exists(tmp):
-        os.unlink(tmp)
-PYCOCKPIT
-
-  echo "Restarting Cockpit socket..."
+  echo "Re-enabling Cockpit socket activation..."
+  sudo systemctl enable --now cockpit.socket
   sudo systemctl restart cockpit.socket
-  sudo systemctl try-restart cockpit.service >/dev/null 2>&1 || true
+  # Cockpit is socket-activated and may use a static service unit.
+  sudo systemctl start cockpit.service
 
-  echo "Configuring Tailscale Serve at $url..."
-  if ! grep -Fq '|-- / proxy http://127.0.0.1:9090' <<< "$serve_status"; then
-    tailscale serve --bg --https=443 http://127.0.0.1:9090
-  else
-    echo "Cockpit is already configured as the Tailscale Serve root handler."
-  fi
+  echo "Configuring Tailscale Service $service..."
+  tailscale serve --service="$service" --https=443 https+insecure://127.0.0.1:9090
+
   echo
-  echo "Cockpit Tailscale access is configured:"
-  echo "  $url"
-  echo "Cockpit backend: http://127.0.0.1:9090 (local only)"
+  echo "Cockpit is configured:"
+  echo "  Tailscale: https://${hostname}"
+  for local_ip in "${local_ips[@]}"; do
+    echo "  Local:     https://${local_ip}:9090"
+  done
+  echo "  Tailscale Service: $service"
+  echo "  Cockpit backend:   https://127.0.0.1:9090"
   echo "Tailnet ACLs still control which devices and users can connect."
 }
 
@@ -940,7 +890,8 @@ main() {
           fi
           [[ $# -eq 3 ]] || die "Usage: lydsetup tailscale cockpit {enable|status|disable}"
           case "$3" in
-            enable|setup) tailscale_cockpit_enable ;;
+            setup) tailscale_cockpit_setup ;;
+            enable) tailscale_cockpit_enable ;;
             status|list) tailscale_cockpit_status ;;
             disable|remove) tailscale_cockpit_disable ;;
             *) die "Unknown Cockpit Tailscale command: $3" ;;
