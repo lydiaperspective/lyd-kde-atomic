@@ -5,3 +5,13 @@ base-image: ghcr.io/lydiaperspective/lyd-atomic-gaming-packages
 image-version: "latest"
 modules:
   - from-file: feature-mystic.yml
+  - type: dnf
+    install:
+      packages:
+        - tuned
+        - tuned-ppd
+  - type: systemd
+    system:
+      enabled:
+        - tuned.service
+        - tuned-ppd.service
