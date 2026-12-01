@@ -8,3 +8,4 @@ modules:
     scripts:
       - install-steam.sh
   - from-file: feature-gaming.yml
+  - from-file: feature-emudeck.yml
