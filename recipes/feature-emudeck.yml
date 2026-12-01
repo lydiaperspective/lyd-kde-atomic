@@ -1,0 +1,16 @@
+---
+# EmuDeck is installed on demand through "lydsetup emudeck enable".
+# Keep its runtime prerequisites in the immutable gaming image so the
+# upstream AppImage installer never needs rpm-ostree or sudo.
+modules:
+  - type: dnf
+    install:
+      packages:
+        - curl
+        - jq
+        - flatpak
+        - git
+        - rsync
+        - unzip
+        - zenity
+        - SDL2
