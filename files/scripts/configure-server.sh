@@ -42,6 +42,21 @@ test -f /usr/lib/systemd/system/cockpit.socket || {
 mkdir -p /etc/systemd/system/sockets.target.wants
 ln -sfn /usr/lib/systemd/system/cockpit.socket /etc/systemd/system/sockets.target.wants/cockpit.socket
 
+# Prepare the local CA directory used by swtpm for Cockpit virtual machines.
+# The directory must be writable by the tss account and carry the SELinux
+# context defined by the installed swtpm policy.
+if ! getent passwd tss >/dev/null || ! getent group tss >/dev/null; then
+  echo "The swtpm tss user/group is missing from the server image." >&2
+  exit 1
+fi
+install -d -o tss -g tss -m 0750 /var/lib/swtpm-localca
+if command -v restorecon >/dev/null 2>&1; then
+  restorecon -RFv /var/lib/swtpm-localca
+else
+  echo "restorecon is required to label /var/lib/swtpm-localca correctly." >&2
+  exit 1
+fi
+
 # Open Cockpit's standard HTTPS management port in firewalld's default zone.
 if command -v firewall-offline-cmd >/dev/null 2>&1; then
   firewall-offline-cmd --add-service=cockpit
