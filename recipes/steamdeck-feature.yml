@@ -43,8 +43,6 @@ modules:
         - acpid
         # KDE TDP control applet used by Bazzite's Kinoite Deck image.
         - plasma-applet-tdp-control
-        # Native KDE Plasma Bigscreen Wayland session, selectable alongside Plasma.
-        - plasma-bigscreen
         # Lyd additions not included in Bazzite's Deck package set.
         - tailscale
         - bluez
