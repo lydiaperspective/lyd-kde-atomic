@@ -2,7 +2,7 @@
 # Lyd Atomic system and application management.
 set -Eeuo pipefail
 
-VERSION="1.5.9"
+VERSION="1.6.0"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydmanage as your regular user, not with sudo."; }
@@ -256,9 +256,9 @@ plasma_load() {
 pods_move() {
   need_user
   need_sudo
-  [[ $# -eq 3 && "$2" == "mv" ]] || die "Usage: lydmanage pods <Media|Pictures|Backups|Storage|Config> mv <newMountLocation>"
+  [[ $# -eq 3 && "$2" == "mv" ]] || die "Usage: lydmanage pods <Media|Pictures|Backups|Storage|Config|Fileshare> mv <newMountLocation>"
   local folder="$1" destination="$3" source="/var/lydsrv/$1"
-  case "$folder" in Media|Pictures|Backups|Storage|Config) ;; *) die "Unknown standardized folder: $folder" ;; esac
+  case "$folder" in Media|Pictures|Backups|Storage|Config|Fileshare) ;; *) die "Unknown standardized folder: $folder" ;; esac
   [[ "$destination" == /* && "$destination" != "/" ]] || die "Destination must be an absolute path."
   [[ "$destination" != *"/../"* && "$destination" != */.. && "$destination" != *"/./"* ]] || die "Destination must not contain . or .. path components."
 
@@ -890,7 +890,7 @@ main() {
       if [[ $# -eq 1 || "${2:-}" == --help || "${2:-}" == -h ]]; then
         echo "Server storage commands:"
         echo "  lydm pods <folder> mv <absolute-path>"
-        echo "Move a standardized folder (Media, Pictures, Backups, Storage or Config)"
+        echo "Move a standardized folder (Media, Pictures, Backups, Storage, Config or Fileshare)"
         echo "to a directory inside an active drive mount under /var/lydsrv/Mnt/."
         exit 0
       fi
