@@ -4,6 +4,11 @@ description: Lyd command suite and Bazzite-style Steam Gaming Mode integration l
 base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-feature
 image-version: "latest"
 modules:
+  - type: dnf
+    install:
+      packages:
+        # Provides setfattr for Bazzite-compatible Steam bootstrap metadata.
+        - attr
   - type: files
     files:
       - source: system/usr/bin
