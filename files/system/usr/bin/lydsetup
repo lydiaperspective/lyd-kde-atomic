@@ -2,7 +2,7 @@
 # Lyd Atomic service and firewall setup helper.
 set -Eeuo pipefail
 
-VERSION="1.4.4"
+VERSION="1.4.5"
 
 die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 need_user() { [[ $EUID -ne 0 ]] || die "Run lydsetup as your regular user, not with sudo."; }
@@ -695,6 +695,65 @@ sunshine_disable() {
   echo "Sunshine is stopped and disabled for this user."
 }
 
+emudeck_enable() {
+  need_user
+
+  # The upstream shell installer detects rpm-ostree and attempts to layer
+  # Fedora prerequisites. Download the official EmuDeck AppImage directly
+  # instead, so this command never invokes rpm-ostree, dnf or sudo.
+  local required_command
+  for required_command in curl jq flatpak git rsync unzip zenity; do
+    command -v "$required_command" >/dev/null 2>&1 ||
+      die "EmuDeck prerequisite '$required_command' is missing from this image. Update the Steam Deck image before installing EmuDeck."
+  done
+
+  local release_api="https://api.github.com/repos/EmuDeck/emudeck-electron/releases/latest"
+  local appimage_url app_dir target temporary desktop_dir
+  appimage_url="$(curl --fail --silent --show-error --location --retry 3 "$release_api" |
+    jq -r '[.assets[]? |
+      select(.name | test("\\.AppImage$"; "i")) |
+      select((.name | test("arm64|aarch64"; "i")) | not) |
+      .browser_download_url][0] // empty')" ||
+    die "Could not read the latest EmuDeck release from GitHub."
+  [[ "$appimage_url" == https://github.com/EmuDeck/emudeck-electron/releases/download/* ]] ||
+    die "The latest EmuDeck x86_64 AppImage was not found in the official release."
+
+  app_dir="$HOME/Applications"
+  target="$app_dir/EmuDeck.AppImage"
+  desktop_dir="$HOME/.local/share/applications"
+  install -d -m 0755 "$app_dir" "$desktop_dir"
+  temporary="$(mktemp "$app_dir/.EmuDeck.AppImage.XXXXXX")"
+  if ! curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
+      "$appimage_url" --output "$temporary"; then
+    rm -f "$temporary"
+    die "The EmuDeck AppImage download failed."
+  fi
+  [[ -s "$temporary" ]] || { rm -f "$temporary"; die "The downloaded EmuDeck AppImage is empty."; }
+  chmod 0755 "$temporary"
+  mv -f "$temporary" "$target"
+
+  cat > "$desktop_dir/net.emudeck.EmuDeck.desktop" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=EmuDeck
+Comment=Configure emulators and the ES-DE frontend
+Exec=$target
+Icon=applications-games
+Terminal=false
+Categories=Game;Utility;
+EOF
+  chmod 0644 "$desktop_dir/net.emudeck.EmuDeck.desktop"
+
+  echo "EmuDeck has been downloaded to $target."
+  echo "Launching the EmuDeck setup application. No OSTree package layering is used."
+  if [[ -c /dev/fuse && -r /dev/fuse && -w /dev/fuse ]]; then
+    "$target"
+  else
+    APPIMAGE_EXTRACT_AND_RUN=1 "$target"
+  fi
+}
+
 set_hostname() {
   need_user
   command -v hostnamectl >/dev/null 2>&1 || die "hostnamectl is not available."
@@ -720,6 +779,9 @@ usage() {
 lydsetup $VERSION
 
 Usage:
+  lydsetup emudeck enable
+      Download and launch the official EmuDeck AppImage without OSTree package layering.
+
   lydsetup networkshare enable
       Guided setup for a Samba or NFS share; configures its service and firewall.
 
@@ -833,6 +895,18 @@ HELP
 }
 main() {
   case "${1:-}" in
+    emudeck)
+      if [[ $# -eq 1 || "${2:-}" == --help || "${2:-}" == -h ]]; then
+        echo "EmuDeck commands:"
+        echo "  lydsetup emudeck enable   Download and launch the official EmuDeck AppImage"
+        exit 0
+      fi
+      [[ $# -eq 2 ]] || die "Usage: lydsetup emudeck enable"
+      case "$2" in
+        enable) emudeck_enable ;;
+        *) die "Usage: lydsetup emudeck enable" ;;
+      esac
+      ;;
     hostname)
       [[ $# -le 2 ]] || die "Usage: lydsetup hostname [NAME]"
       if [[ "${2:-}" == --help || "${2:-}" == -h ]]; then
