@@ -380,6 +380,10 @@ tailscale_cockpit_setup() {
 
   echo "Configuring Tailscale Service $service..."
   tailscale serve --service="$service" --https=443 https+insecure://127.0.0.1:9090
+  sudo install -d -m 0755 /etc/lyd
+  printf 'hostname=%s\\nservice=%s\\n' "$hostname" "$service" |
+    sudo tee /etc/lyd/tailscale-cockpit.conf >/dev/null
+  sudo chmod 0644 /etc/lyd/tailscale-cockpit.conf
 
   echo
   echo "Cockpit is configured:"
@@ -395,9 +399,16 @@ tailscale_cockpit_setup() {
 tailscale_cockpit_status() {
   need_user; need_sudo
   command -v tailscale >/dev/null 2>&1 || die "Tailscale is not installed."
-  local hostname
-  hostname="$(tailscale_cockpit_hostname)"
-  echo "Cockpit Tailscale URL: https://${hostname}"
+  local hostname service
+  if sudo test -r /etc/lyd/tailscale-cockpit.conf; then
+    hostname="$(sudo awk -F= '$1=="hostname" {print $2; exit}' /etc/lyd/tailscale-cockpit.conf)"
+    service="$(sudo awk -F= '$1=="service" {print $2; exit}' /etc/lyd/tailscale-cockpit.conf)"
+    echo "Cockpit Tailscale URL: https://${hostname}"
+    echo "Cockpit Tailscale Service: ${service}"
+  else
+    hostname="$(tailscale_cockpit_hostname)"
+    echo "Cockpit Tailscale device URL: https://${hostname}"
+  fi
   echo
   tailscale serve status
   echo
@@ -412,12 +423,21 @@ tailscale_cockpit_status() {
 tailscale_cockpit_disable() {
   need_user
   command -v tailscale >/dev/null 2>&1 || die "Tailscale is not installed."
-  local status
-  status="$(tailscale serve status 2>&1 || true)"
-  grep -Fq '|-- / proxy http://127.0.0.1:9090' <<< "$status" ||
-    die "The Tailscale Serve root handler is not configured for Cockpit; leaving Serve unchanged."
-  echo "Disabling the Cockpit root handler in Tailscale Serve..."
-  tailscale serve --https=443 off
+  local service status
+  if sudo test -r /etc/lyd/tailscale-cockpit.conf; then
+    service="$(sudo awk -F= '$1=="service" {print $2; exit}' /etc/lyd/tailscale-cockpit.conf)"
+    [[ -n "$service" ]] || die "The saved Cockpit Tailscale Service name is missing."
+    service="$(tailscale_serve_name "$service")"
+    echo "Removing Cockpit's Tailscale Service mapping for $service..."
+    tailscale serve clear "$service"
+    sudo rm -f /etc/lyd/tailscale-cockpit.conf
+  else
+    status="$(tailscale serve status 2>&1 || true)"
+    grep -Fq '|-- / proxy http://127.0.0.1:9090' <<< "$status" ||
+      die "No Lyd-managed Cockpit Tailscale Service or legacy root handler was found."
+    echo "Disabling the legacy Cockpit root handler..."
+    tailscale serve --https=443 off
+  fi
   echo "Cockpit is no longer published through Tailscale Serve."
   echo "Cockpit's allowed-origin and proxy-header settings were retained in /etc/cockpit/cockpit.conf."
 }
@@ -725,8 +745,8 @@ Usage:
   lydsetup tailscale serve remove <service-name>
       Remove all Serve endpoint mappings for the named Service.
 
-  lydsetup tailscale cockpit enable
-      Allow Cockpit through Tailscale Serve using this device's HTTPS DNS name.
+  lydsetup tailscale cockpit setup
+      Configure Cockpit Origins, the tailscale0 firewall rule and a named Tailscale Service.
 
   lydsetup tailscale cockpit status
       Show Cockpit's Tailscale Serve endpoint and WebService configuration.
@@ -792,7 +812,7 @@ Examples:
   lydsetup tailscale serve add minecraft 25565 --tcp
   lydsetup tailscale serve list
   lydsetup tailscale serve remove immich
-  lydsetup tailscale cockpit enable
+  lydsetup tailscale cockpit setup
   lydsetup tailscale cockpit status
   lydsetup tailscale cockpit disable
   lydsetup tailscale forward add 25566 tcp
@@ -883,15 +903,14 @@ main() {
         cockpit)
           if [[ $# -eq 2 || "${3:-}" == --help || "${3:-}" == -h ]]; then
             echo "Cockpit over Tailscale Serve commands:"
-            echo "  lydsetup tailscale cockpit enable"
+            echo "  lydsetup tailscale cockpit setup"
             echo "  lydsetup tailscale cockpit status"
             echo "  lydsetup tailscale cockpit disable"
             exit 0
           fi
-          [[ $# -eq 3 ]] || die "Usage: lydsetup tailscale cockpit {enable|status|disable}"
+          [[ $# -eq 3 ]] || die "Usage: lydsetup tailscale cockpit {setup|status|disable}"
           case "$3" in
-            setup) tailscale_cockpit_setup ;;
-            enable|setup) tailscale_cockpit_setup ;;
+            setup|enable) tailscale_cockpit_setup ;;
             status|list) tailscale_cockpit_status ;;
             disable|remove) tailscale_cockpit_disable ;;
             *) die "Unknown Cockpit Tailscale command: $3" ;;
