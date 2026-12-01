@@ -21,6 +21,7 @@ modules:
         - jupiter-hw-support-btrfs
         - galileo-mura
         - steamdeck-dsp
+        - ladspa-noise-suppression-for-voice
         - powerbuttond
         - hid-replay
         - gamescope-session-ogui-steam
