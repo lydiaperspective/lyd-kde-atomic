@@ -1,0 +1,13 @@
+# Steam Deck default: a short power-button press suspends to RAM.
+# PowerDevil uses these profile-specific defaults in Plasma sessions.
+[AC][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=0
+
+[Battery][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=0
+
+[LowBattery][SuspendAndShutdown]
+PowerButtonAction=1
+SleepMode=0
