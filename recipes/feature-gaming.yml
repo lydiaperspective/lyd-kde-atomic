@@ -1,5 +1,11 @@
 ---
 modules:
+  # OpenSSL 3 compatibility for gaming applications with .NET runtimes that
+  # have not yet been updated for Fedora 45's OpenSSL 4 default.
+  - type: dnf
+    install:
+      packages:
+        - openssl3-libs
   - type: default-flatpaks
     configurations:
       - scope: system
