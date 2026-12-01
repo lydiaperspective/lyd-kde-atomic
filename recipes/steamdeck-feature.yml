@@ -19,7 +19,7 @@ modules:
   - type: dnf
     install:
       packages:
-        # Bazzite Deck hardware, input, Gamescope and power-management stack.
+        # Bazzite Deck hardware, Gamescope and power-management stack.
         - inputplumber
         - jupiter-fan-control
         - jupiter-hw-support-btrfs
@@ -43,6 +43,9 @@ modules:
         - python-vdf
         - python-crcmod
         - acpid
+        # OpenSSL 3 compatibility for applications with .NET runtimes that
+        # have not yet been updated for Fedora 45's OpenSSL 4 default.
+        - openssl3-libs
         # Lyd additions not included in Bazzite's Deck package set.
         - tailscale
         - bluez
