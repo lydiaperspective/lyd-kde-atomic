@@ -4,6 +4,7 @@ description: Lyd command suite and Bazzite-style Steam Gaming Mode integration l
 base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-feature
 image-version: "latest"
 modules:
+  - from-file: feature-emudeck.yml
   - type: dnf
     install:
       packages:
@@ -12,11 +13,6 @@ modules:
         # FUSE 2 runtime and mount helper for legacy AppImages.
         - fuse
         - fuse-libs
-        # EmuDeck's Fedora prerequisites, included in the immutable image
-        # so its installer never needs to layer system RPMs at runtime.
-        - rsync
-        - unzip
-        - SDL2
   - type: files
     files:
       - source: system/usr/bin
