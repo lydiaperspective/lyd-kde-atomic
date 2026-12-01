@@ -1,0 +1,39 @@
+---
+name: lyd-atomic-steamdeck-feature
+description: Steam Deck hardware and Steam Gaming Mode feature layer built on the shared Fedora Kinoite workstation base.
+base-image: ghcr.io/lydiaperspective/lyd-atomic-base
+image-version: "latest"
+modules:
+  - type: files
+    files:
+      - source: steamdeck/etc/yum.repos.d/terra.repo
+        destination: /etc/yum.repos.d/terra.repo
+  - type: script
+    scripts:
+      - install-steam.sh
+  - type: dnf
+    install:
+      packages:
+        - gamescope-session
+        - inputplumber
+        - steamos-manager
+        - jupiter-hw-support
+        - jupiter-fan-control
+        - steam-powerbuttond
+        - steamdeck-dsp
+        - steamdeck-firmware
+        - game-devices-udev
+        - tailscale
+        - bluez
+        - bluez-tools
+        - fwupd
+        - power-profiles-daemon
+  - type: files
+    files:
+      - source: steamdeck/usr/lib/systemd/system/lyd-steamdeck-autologin.service
+        destination: /usr/lib/systemd/system/lyd-steamdeck-autologin.service
+      - source: steamdeck/usr/libexec/lyd-steamdeck-autologin
+        destination: /usr/libexec/lyd-steamdeck-autologin
+  - type: script
+    scripts:
+      - configure-steamdeck.sh
