@@ -81,4 +81,4 @@ EOF
 chmod 0755 "$nested_runtime/bin/kwin_wayland_wrapper" "$nested_runtime/bin/kwin_wayland"
 export PATH="$nested_runtime/bin:$PATH"
 
-exec dbus-run-session -- startplasma-wayland
+dbus-run-session -- startplasma-wayland
