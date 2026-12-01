@@ -10,6 +10,7 @@ modules:
         destination: /etc/yum.repos.d/terra.repo
   - type: script
     scripts:
+      - enable-steamdeck-copr.sh
       - install-steam.sh
   - type: dnf
     install:
