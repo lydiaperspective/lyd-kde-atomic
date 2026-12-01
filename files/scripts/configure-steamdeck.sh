@@ -65,4 +65,13 @@ System tools: Lyd management commands, Git, GitHub CLI, Android platform tools a
 Decky Loader: use 'lyd-decky' to manage installation
 EOF
 
+# Verify the image defaults: a short power-button press must suspend.
+if ! grep -Fq 'HandlePowerKey=suspend' /etc/systemd/logind.conf.d/60-lyd-steamdeck-power.conf; then
+  echo 'Lyd Steam Deck: logind power-button action is not configured for suspend.' >&2
+  exit 1
+fi
+if ! grep -Fq 'PowerButtonAction=1' /etc/xdg/powerdevilrc; then
+  echo 'Lyd Steam Deck: Plasma power-button action is not configured for sleep.' >&2
+  exit 1
+fi
 echo "Lyd Steam Deck hardware, Bazzite-style power management and Gamescope session configured."
