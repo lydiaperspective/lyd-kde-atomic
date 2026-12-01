@@ -37,14 +37,12 @@ modules:
         - newt
         - qt6-qtvirtualkeyboard
         - xorg-x11-server-Xvfb
-        - xorg-x11-utils
+        - xdpyinfo
         - python-vdf
         - python-crcmod
         - acpid
         # KDE TDP control applet used by Bazzite's Kinoite Deck image.
         - plasma-applet-tdp-control
-        # Native KDE Plasma Bigscreen Wayland session, selectable alongside Plasma.
-        - plasma-bigscreen
         # Lyd additions not included in Bazzite's Deck package set.
         - tailscale
         - bluez
