@@ -27,7 +27,7 @@ modules:
         destination: /etc/profile.d/lyd-banner.sh
       - source: system/etc/lyd-atomic-version
         destination: /etc/lyd-atomic-version
-      - source: steamdeck/usr/bin/lyd-steam-bootstrap
+      - source: steamdeck/usr/libexec/lyd-steam-bootstrap
         destination: /usr/libexec/lyd-steam-bootstrap
       - source: steamdeck/usr/bin/lyd-steamdeck-session
         destination: /usr/bin/lyd-steamdeck-session
