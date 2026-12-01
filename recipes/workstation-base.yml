@@ -65,3 +65,5 @@ modules:
       enabled:
         - cups.service
         - avahi-daemon.service
+      disabled:
+        - firewalld.service

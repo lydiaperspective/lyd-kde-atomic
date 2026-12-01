@@ -59,3 +59,7 @@ modules:
     scripts:
       - configure-minimal.sh
       - install-lyd-tools.sh
+  - type: systemd
+    system:
+      disabled:
+        - firewalld.service

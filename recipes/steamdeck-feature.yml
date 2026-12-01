@@ -30,9 +30,7 @@ modules:
         - hid-replay
         - gamescope-session-ogui-steam
         - steamos-manager-powerstation
-        - gamemode-news-hook
         - vpower
-        - steam-notif-daemon
         - acpica-tools
         - sdgyrodsu
         - socat
@@ -45,8 +43,6 @@ modules:
         - python-vdf
         - python-crcmod
         - acpid
-        # KDE TDP control applet used by Bazzite's Kinoite Deck image.
-        - plasma-applet-tdp-control
         # Lyd additions not included in Bazzite's Deck package set.
         - tailscale
         - bluez
@@ -63,3 +59,7 @@ modules:
   - type: script
     scripts:
       - configure-steamdeck.sh
+  - type: systemd
+    system:
+      disabled:
+        - firewalld.service

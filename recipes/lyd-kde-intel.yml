@@ -98,3 +98,7 @@ modules:
       - install-mystical-theme.sh
       - configure-workstation-intel.sh
       - enable-bib-repositories.sh
+  - type: systemd
+    system:
+      disabled:
+        - firewalld.service
