@@ -7,8 +7,11 @@ modules:
   - type: dnf
     install:
       packages:
-        # Provides setfattr for Bazzite-compatible Steam bootstrap metadata.
+        # Utilities for Bazzite-compatible Steam bootstrap metadata.
         - attr
+        # FUSE 2 runtime and mount helper for legacy AppImages.
+        - fuse
+        - fuse-libs
   - type: files
     files:
       - source: system/usr/bin
