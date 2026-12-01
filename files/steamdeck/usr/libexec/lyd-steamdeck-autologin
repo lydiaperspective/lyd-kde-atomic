@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SESSION=gamescope-session-ogui-steam.desktop
-SESSION_FILE="/usr/share/wayland-sessions/$SESSION"
-if [[ ! -f "$SESSION_FILE" ]]; then
-  echo "Lyd Steam Deck: Gamescope session is missing: $SESSION_FILE" >&2
+session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname '*gamescope*steam*.desktop' -print -quit 2>/dev/null || true)"
+if [[ -z "$session_file" ]]; then
+  session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname '*gamescope*.desktop' -print -quit 2>/dev/null || true)"
+fi
+if [[ -z "$session_file" ]]; then
+  echo "Lyd Steam Deck: Gamescope session desktop file is missing." >&2
   exit 1
 fi
 
@@ -14,8 +16,7 @@ if [[ -z "$USER_NAME" ]]; then
   exit 0
 fi
 
-# Match Bazzite's one-shot SDDM autologin behavior: select the user and
-# Gamescope session, but do not force Relogin=true if that session exits.
+SESSION="$(basename "$session_file")"
 install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/zz-lyd-steamdeck-autologin.conf <<EOF
 [Autologin]
