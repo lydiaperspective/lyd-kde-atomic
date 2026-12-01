@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Switch to Plasma Desktop
+Comment=Switch from Steam Gaming Mode to the KDE Plasma desktop
+Exec=/usr/bin/lyd-steamdeck-session plasma
+Icon=preferences-desktop
+Terminal=false
+Categories=System;
