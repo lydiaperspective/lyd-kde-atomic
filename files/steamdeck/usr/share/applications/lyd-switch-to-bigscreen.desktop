@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Switch to Plasma Bigscreen
+Comment=Switch to the KDE Plasma Bigscreen interface
+Exec=/usr/bin/lyd-steamdeck-session bigscreen
+Icon=video-display
+Terminal=false
+Categories=System;Settings;
