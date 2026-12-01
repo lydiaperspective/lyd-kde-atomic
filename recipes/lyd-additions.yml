@@ -4,6 +4,10 @@ modules:
     files:
       - source: system
         destination: /
+  - type: dnf
+    install:
+      packages:
+        - tailscale
   - type: script
     scripts:
       - install-lyd-tools.sh
