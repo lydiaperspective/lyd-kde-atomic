@@ -3,7 +3,7 @@ Description=Configure automatic Steam Gaming Mode login for Lyd Atomic Steam Dec
 Documentation=https://github.com/lydiaperspective/lyd-kde-atomic
 After=local-fs.target
 Before=sddm.service display-manager.service
-ConditionPathExists=/usr/share/wayland-sessions/gamescope-session-ogui-steam.desktop
+ConditionPathExistsGlob=/usr/share/wayland-sessions/*gamescope*.desktop
 
 [Service]
 Type=oneshot
