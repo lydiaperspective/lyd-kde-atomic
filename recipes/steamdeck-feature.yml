@@ -8,6 +8,10 @@ modules:
     files:
       - source: steamdeck/etc/yum.repos.d/terra.repo
         destination: /etc/yum.repos.d/terra.repo
+      - source: steamdeck/etc/systemd/logind.conf.d/60-lyd-steamdeck-power.conf
+        destination: /etc/systemd/logind.conf.d/60-lyd-steamdeck-power.conf
+      - source: steamdeck/etc/xdg/powerdevilrc
+        destination: /etc/xdg/powerdevilrc
   - type: script
     scripts:
       - enable-steamdeck-copr.sh
