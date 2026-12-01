@@ -159,6 +159,24 @@ if [[ -f /usr/lib/systemd/user/sdgyrodsu.service || -f /etc/systemd/user/sdgyrod
   systemctl --global disable sdgyrodsu.service || true
 fi
 
+# Prefer Bazzite's OGUI Steam session for automatic login. The package
+# also installs a conventional Steam session, so do not let filesystem order
+# decide which one SDDM starts.
+python3 - <<'PY'
+from pathlib import Path
+
+path = Path("/usr/libexec/lyd-steamdeck-autologin")
+if path.exists():
+    text = path.read_text()
+    old = 'session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname \'*gamescope*steam*.desktop\' -print -quit 2>/dev/null || true)"'
+    new = 'session_file="$(find /usr/share/wayland-sessions -maxdepth 1 -type f -iname \'*ogui*steam*.desktop\' -print -quit 2>/dev/null || true)"'
+    if old in text:
+        text = text.replace(old, new, 1)
+    elif new not in text:
+        raise SystemExit(f"Could not find the expected Gamescope session selection in {path}")
+    path.write_text(text)
+PY
+
 # Remove the legacy direct-launch entry. The session supplied by
 # gamescope-session-ogui-steam must be the one SDDM presents.
 rm -f "$desktop_dir/lyd-gamescope.desktop"
