@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Enable Steam Gaming Mode Auto-Login
+Comment=Enable automatic login to Steam Big Picture Plus
+Exec=/usr/bin/lyd-steamdeck-autologin-enable
+Icon=system-users
+Terminal=false
+Categories=System;Settings;
