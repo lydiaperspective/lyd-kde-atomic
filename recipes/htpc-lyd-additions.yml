@@ -16,6 +16,9 @@ modules:
     install:
       packages:
         - tailscale
+        # FUSE 2 runtime and mount helper for legacy AppImages.
+        - fuse
+        - fuse-libs
   - type: script
     scripts:
       - configure-htpc.sh

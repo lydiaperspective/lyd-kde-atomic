@@ -1,9 +1,17 @@
 ---
 name: lyd-atomic-steamdeck-additions
-description: Lyd command suite and shared system integration layered on the Steam Deck feature image.
+description: Lyd command suite and Bazzite-style Steam Gaming Mode integration layered on the Steam Deck feature image.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-feature
 image-version: "latest"
 modules:
+  - type: dnf
+    install:
+      packages:
+        # Utilities for Bazzite-compatible Steam bootstrap metadata.
+        - attr
+        # FUSE 2 runtime and mount helper for legacy AppImages.
+        - fuse
+        - fuse-libs
   - type: files
     files:
       - source: system/usr/bin
@@ -14,9 +22,12 @@ modules:
         destination: /etc/profile.d/lyd-banner.sh
       - source: system/etc/lyd-atomic-version
         destination: /etc/lyd-atomic-version
+      - source: steamdeck/usr/libexec/lyd-steam-bootstrap
+        destination: /usr/libexec/lyd-steam-bootstrap
   - type: script
     scripts:
       - install-lyd-tools.sh
+      - configure-steamdeck-session.sh
   - type: systemd
     system:
       enabled:
