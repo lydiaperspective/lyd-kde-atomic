@@ -1,6 +1,6 @@
 ---
 name: lyd-atomic-steamdeck-additions
-description: Lyd command suite and Bazzite-style Steam Gaming Mode integration layered on the Steam Deck feature image.
+description: Lyd command suite, Mystical desktop theme and Bazzite-style Steam Gaming Mode integration layered on the Steam Deck feature image.
 base-image: ghcr.io/lydiaperspective/lyd-atomic-steamdeck-feature
 image-version: "latest"
 modules:
@@ -37,6 +37,8 @@ modules:
     scripts:
       - install-lyd-tools.sh
       - configure-steamdeck-session.sh
+  # Apply the same pinned Mystical theme feature used by the workstation image.
+  - from-file: feature-mystic.yml
   - type: systemd
     system:
       enabled:
