@@ -34,9 +34,16 @@ jobs:
       - name: Build installer layer and KDE live ISO
         run: bash installer/build-live-iso.sh output
 
+      - name: Upload ISO build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lyd-kde-live-iso
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish live ISO to GitHub Releases
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SHA: ${{ github.sha }}
@@ -45,10 +52,3 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" output
           bash files/scripts/publish-iso-release.sh unified latest output
 
-      - name: Upload ISO build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: lyd-kde-live-iso
-          path: output/
-          if-no-files-found: error
-          retention-days: 14
