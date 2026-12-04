@@ -20,6 +20,7 @@ EDITIONS = {
     "5": ("server", "ghcr.io/lydiaperspective/lyd-atomic-server:latest", "Server"),
     "6": ("htpc", "ghcr.io/lydiaperspective/lyd-atomic-htpc:latest", "HTPC (Plasma Bigscreen)"),
     "7": ("steamdeck", "ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest", "Steam Deck (existing image; builds paused)"),
+    "8": ("aurora-test", "ghcr.io/lydiaperspective/lyd-atomic-aurora-test:latest", "Aurora Base Test (experimental, NVIDIA 580)"),
 }
 
 
@@ -55,7 +56,7 @@ class LydAtomicEditionTUISpoke(NormalTUISpoke):
             )
         self.window.add_with_separator(self._container)
         self.window.add_with_separator(TextWidget(
-            "Enter 1-7 to change the selection, then press c to continue."
+            "Enter 1-8 to change the selection, then press c to continue."
         ))
 
     def _select(self, selected):
