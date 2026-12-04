@@ -107,28 +107,23 @@ release_notes="Installable Lyd Atomic ISO for the **${edition}** edition, built 
 
 SHA-256 checksum is included. If the ISO was split into multiple assets, download all part files and recombine-iso.sh into the same directory, then run the script."
 
-# Keep one rolling release for each edition and image tag. Remove the prior
-# stable release and any older run-ID releases before publishing the replacement.
-echo "Looking for previous latest releases matching $release_prefix..."
-mapfile -t previous_releases < <(
-  gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' |
-    while IFS= read -r existing_tag; do
-      case "$existing_tag" in
-        "$release_prefix"*) printf '%s\n' "$existing_tag" ;;
-      esac
-    done
-)
-
-for previous_tag in "${previous_releases[@]}"; do
-  echo "Deleting previous ISO release: $previous_tag"
-  gh release delete "$previous_tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
-done
-
-echo "Publishing replacement release $release_tag with ${#assets[@]} assets."
-gh release create "$release_tag" "${assets[@]}" \
-  --repo "$GITHUB_REPOSITORY" \
-  --title "$release_title" \
-  --notes "$release_notes" \
-  --target "${GITHUB_SHA:-main}"
+# Preserve the current release until replacement assets are ready.
+# Reuse the stable release when it already exists; otherwise create it once.
+echo "Publishing ISO assets to $release_tag."
+if gh release view "$release_tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+  gh release upload "$release_tag" "${assets[@]}" \
+    --repo "$GITHUB_REPOSITORY" \
+    --clobber
+  gh release edit "$release_tag" \
+    --repo "$GITHUB_REPOSITORY" \
+    --title "$release_title" \
+    --notes "$release_notes"
+else
+  gh release create "$release_tag" "${assets[@]}" \
+    --repo "$GITHUB_REPOSITORY" \
+    --title "$release_title" \
+    --notes "$release_notes" \
+    --target "${GITHUB_SHA:-main}"
+fi
 
 echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/tag/$release_tag"
