@@ -16,6 +16,10 @@ EDITIONS = {
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia:latest",
         "KDE Workstation (NVIDIA Proprietary)",
     ),
+    "aurora-test": (
+        "ghcr.io/lydiaperspective/lyd-atomic-aurora-test:latest",
+        "Aurora Base Test (experimental, NVIDIA 580)",
+    ),
     "nvidia-open": (
         "ghcr.io/lydiaperspective/lyd-atomic-nvidia-open:latest",
         "KDE Workstation (NVIDIA Open, Turing+)",
