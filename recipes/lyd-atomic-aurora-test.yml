@@ -7,6 +7,12 @@ modules:
   - from-file: workstation-base.yml
   - from-file: general-additions.yml
   - from-file: lyd-additions.yml
+  # Aurora's Mesa packages carry an epoch that Fedora's i686 builds may lack.
+  # Preinstall matching multilib Mesa from negativo17, as UBlue's NVIDIA
+  # installer expects, before its driver transaction runs.
+  - type: script
+    scripts:
+      - prepare-aurora-nvidia-multilib.sh
   # Use Universal Blue's prebuilt NVIDIA kmods. The proprietary selection
   # maps to the NVIDIA 580 LTS driver and avoids compiling akmods as root
   # during the BlueBuild image transaction.
