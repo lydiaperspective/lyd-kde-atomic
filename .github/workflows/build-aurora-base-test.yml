@@ -7,6 +7,7 @@ on:
     paths:
       - "recipes/lyd-atomic-aurora-test.yml"
       - "files/scripts/configure-workstation-aurora-nvidia-test.sh"
+      - "files/scripts/prepare-aurora-nvidia-multilib.sh"
       - ".github/workflows/build-aurora-base-test.yml"
       - "recipes/workstation-base.yml"
       - "recipes/general-additions.yml"
