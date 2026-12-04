@@ -3,7 +3,7 @@ name: Build Lyd Atomic
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "VERSION", "installer/**"]
+    paths-ignore: ["**.md", "docs/**", "VERSION", "installer/**", "recipes/lyd-atomic-aurora-test.yml", "files/scripts/configure-workstation-aurora-nvidia-test.sh", ".github/workflows/build-aurora-base-test.yml"]
   pull_request:
     branches: [main]
   workflow_dispatch:
