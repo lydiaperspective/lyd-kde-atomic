@@ -1,28 +1,19 @@
 ---
 name: lyd-atomic-aurora-test
-description: Experimental Aurora-based Lyd KDE workstation with RPM Fusion's proprietary NVIDIA 580xx driver for Pascal and older supported GPUs.
+description: Experimental Aurora-based Lyd KDE workstation with the proprietary NVIDIA 580 LTS driver for Pascal and older supported GPUs.
 base-image: ghcr.io/ublue-os/aurora
 image-version: stable
 modules:
   - from-file: workstation-base.yml
   - from-file: general-additions.yml
   - from-file: lyd-additions.yml
-  - type: dnf
-    repos:
-      nonfree: rpmfusion
-    install:
-      packages:
-        # GTX 10-series / Pascal requires the proprietary 580xx branch.
-        - akmod-nvidia-580xx
-        - xorg-x11-drv-nvidia-580xx
-        - xorg-x11-drv-nvidia-580xx-cuda
-        # Build the matching kernel module on first boot if no cached kmod exists.
-        - kernel-devel-matched
+  # Use Universal Blue's prebuilt NVIDIA kmods. The proprietary selection
+  # maps to the NVIDIA 580 LTS driver and avoids compiling akmods as root
+  # during the BlueBuild image transaction.
+  - type: akmods
+    base: coreos-stable
+    nvidia-driver: nvidia
   - type: script
     scripts:
       - configure-workstation-aurora-nvidia-test.sh
   - from-file: feature-mystic.yml
-  - type: systemd
-    system:
-      enabled:
-        - akmods.service
