@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Aurora is the upstream base for this experiment. The GTX 10-series needs
-# RPM Fusion's proprietary 580xx driver; Aurora's NVIDIA-open image is not
-# compatible with Pascal GPUs.
-rpm -q xorg-x11-drv-nvidia-580xx >/dev/null 2>&1 || {
-  echo "RPM Fusion's proprietary NVIDIA 580xx userspace package is missing." >&2
+# The BlueBuild akmods module supplies the proprietary NVIDIA 580 LTS
+# userspace packages and a kernel-matched prebuilt module for Aurora's
+# CoreOS-stable kernel stream.
+rpm -q nvidia-driver >/dev/null 2>&1 || {
+  echo "The proprietary NVIDIA driver package is missing." >&2
   exit 1
 }
 command -v nvidia-smi >/dev/null 2>&1 || {
-  echo "nvidia-smi is missing from the NVIDIA 580xx driver stack." >&2
+  echo "nvidia-smi is missing from the NVIDIA driver stack." >&2
   exit 1
 }
 
@@ -39,7 +39,7 @@ done
 install -d /usr/share/lyd
 cat > /usr/share/lyd/IMAGE-INFO <<'EOF'
 Lyd Atomic Aurora Base Test
-Aurora KDE base with RPM Fusion proprietary NVIDIA 580xx driver
+Aurora KDE base with Universal Blue's proprietary NVIDIA 580 LTS driver
 Experimental comparison image with Lyd workstation tools and Mystical theme
 Waterfox is provided as a Flathub Flatpak and is the default browser.
 This image is experimental and is not part of the standard Lyd Atomic release set.
