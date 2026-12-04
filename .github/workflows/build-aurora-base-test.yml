@@ -2,6 +2,16 @@ name: Build Lyd Atomic Aurora Base Test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "recipes/lyd-atomic-aurora-test.yml"
+      - "files/scripts/configure-workstation-aurora-nvidia-test.sh"
+      - ".github/workflows/build-aurora-base-test.yml"
+      - "recipes/workstation-base.yml"
+      - "recipes/general-additions.yml"
+      - "recipes/lyd-additions.yml"
+      - "recipes/feature-mystic.yml"
 
 permissions:
   contents: read
