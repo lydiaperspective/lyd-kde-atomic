@@ -11,7 +11,8 @@ selection="$(kdialog --title "Install Lyd Atomic" --menu \
   nvidia-gaming "NVIDIA Gaming Workstation" \
   steamdeck "Steam Deck" \
   server "Server" \
-  htpc "HTPC (Plasma Bigscreen)")" || exit 0
+  htpc "HTPC (Plasma Bigscreen)" \
+  aurora-test "Aurora Base Test (experimental, NVIDIA 580)")" || exit 0
 
 case "$selection" in
   workstation) image="ghcr.io/lydiaperspective/lyd-atomic-workstation:latest" ;;
@@ -21,6 +22,7 @@ case "$selection" in
   steamdeck) image="ghcr.io/lydiaperspective/lyd-atomic-steamdeck:latest" ;;
   server) image="ghcr.io/lydiaperspective/lyd-atomic-server:latest" ;;
   htpc) image="ghcr.io/lydiaperspective/lyd-atomic-htpc:latest" ;;
+  aurora-test) image="ghcr.io/lydiaperspective/lyd-atomic-aurora-test:latest" ;;
   *) kdialog --error "Invalid edition selection."; exit 1 ;;
 esac
 
