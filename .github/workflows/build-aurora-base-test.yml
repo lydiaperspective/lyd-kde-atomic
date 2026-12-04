@@ -1,0 +1,31 @@
+name: Build Lyd Atomic Aurora Base Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        shell: bash
+        run: |
+          value="$(tr -d '[:space:]' < VERSION)"
+          echo "value=$value" >> "$GITHUB_OUTPUT"
+
+  build-aurora-test:
+    needs: prepare
+    uses: ./.github/workflows/build-recipe.yml
+    with:
+      recipe: lyd-atomic-aurora-test.yml
+      version: ${{ needs.prepare.outputs.version }}
+      push: true
+    secrets: inherit
