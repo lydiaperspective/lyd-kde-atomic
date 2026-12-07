@@ -58,10 +58,10 @@ RUN profile=/etc/anaconda/profile.d/fedora-kde.conf && \
 RUN useradd --create-home --shell /bin/bash --groups wheel liveuser && \
     printf '%s:%s\\n' 'liveuser' 'liveuser' | chpasswd
 
-# Show the Plasma Login Manager greeter instead of automatically signing in.
-# Enable a text login on tty2 as a fallback for desktop/display troubleshooting.
-RUN rm -f /etc/plasmalogin.conf.d/10-lyd-live.conf && \
-    install -d /etc/plasmalogin.conf.d && \
+# Automatically sign in to the live Plasma desktop for the guided installer.
+# Keep tty2 available as a password-authenticated console fallback.
+RUN install -d /etc/plasmalogin.conf.d && \
+    printf '%s\\n' '[Autologin]' 'User=liveuser' 'Session=plasma.desktop' > /etc/plasmalogin.conf.d/10-lyd-live.conf && \
     touch /etc/plasma-setup-done && \
     ln -sfn /dev/null /etc/systemd/system/plasma-setup.service && \
     ln -sfn /usr/lib/systemd/system/graphical.target /etc/systemd/system/default.target && \
